@@ -33,20 +33,20 @@ gds = "layout.gds"
 name = "P1"
 kind = "grounded"
 metal = "TOP"
-at = [[0.0, -3550.0], [0.0, -2450.0]]
+at = [[0.0, -5900.0], [0.0, -5100.0]]
 z0 = 50.0
 
 [[port]]
 name = "P2"
 kind = "grounded"
 metal = "TOP"
-at = [[20800.0, 2450.0], [20800.0, 3550.0]]
+at = [[20800.0, 5100.0], [20800.0, 5900.0]]
 z0 = 50.0
 
 [mesh]
 cell = 2245.77815501
-tolerance = 22
-fill_holes = 22
+tolerance = 16
+fill_holes = 16
 
 [sweep]
 frequencies = [
