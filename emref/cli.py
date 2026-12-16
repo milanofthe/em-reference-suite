@@ -1,9 +1,10 @@
-"""python -m emref {validate,build,check,list,model,reference}
+"""python -m emref {validate,build,check,list,model,reference,rapidmom}
 
 build  writes every generated file (figures, projects, case READMEs, the gallery).
 check  validates and rebuilds in memory; fails when a committed file is stale.
 model  prints the solver-neutral 3D model of a case (emref.model3d).
 reference  computes a case's 3D reference with a solver driver (emref.solvers).
+rapidmom  exports a project with the Palace ports and frequency grid in build/<id>.
 """
 from __future__ import annotations
 
@@ -146,6 +147,20 @@ def cmd_reference(args) -> int:
     return 0
 
 
+def cmd_rapidmom(args) -> int:
+    case = load_case(args.id)
+    path = ROOT / "build" / case.id / rapidmom.PROJECT
+    try:
+        project = rapidmom.project(case, reference_ports=True, directory=path.parent)
+    except ValueError as e:
+        print(e, file=sys.stderr)
+        return 1
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(project.encode())
+    print(path)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="emref")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -163,6 +178,9 @@ def main(argv: list[str] | None = None) -> int:
     sp.add_argument("--cores", type=int, required=True)
     sp.add_argument("--out", type=Path)
     sp.set_defaults(fn=cmd_reference)
+    sp = sub.add_parser("rapidmom", help="Export a RapidMoM project with the Palace ports and sweep.")
+    sp.add_argument("id")
+    sp.set_defaults(fn=cmd_rapidmom)
     args = ap.parse_args(argv)
     return args.fn(args)
 
