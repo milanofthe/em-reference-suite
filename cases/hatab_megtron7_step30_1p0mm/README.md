@@ -2,7 +2,7 @@
 
 pcb | stepped_line | stack `hatab_megtron7` | 2 ports | 1-150 GHz
 
-Status: **reconstructed**, 3 values not stated by the source | references: none
+Status: **reconstructed**, 3 values not stated by the source | references: palace
 
 <table><tr>
 <td width="50%"><img src="layout.svg" width="100%"></td>
@@ -58,6 +58,23 @@ Bottom boundary: conductor, sigma 5.8e+07 S/m, top boundary: open. z is absolute
 | TOP | metal | 1/0 | 48 - 61 | 5.8e+07 | measured (sigma_s_per_m: assumed) |
 
 Cross-section tolerances (Table I of the source): substrate 48 +- 2 um, trace thickness 13 +- 7 um. The dielectric is glass cloth style 1027 in resin at 77 percent resin content; the paper estimates the local permittivity seen by a line between about 2.5 (resin) and 5 (glass) and uses 3.04 +- 0.42. The copper is bare, with no surface finish and no solder mask; its conductivity is the ideal value assumed by the source, and its roughness is not stated. The source's HFSS model fits er 3.2 and tand 0.002 to the same measurements.
+
+## References
+
+The solvers use the lumped ports in `reference_ports`. The last refinement step and any box check must meet the bound.
+
+| solver | version | last level | max \|dS\| to previous | bound | converged |
+|---|---|---|---|---|---|
+| palace | v0.19.0 | 1218798 unknowns | 0.0073 | 0.02 | yes |
+
+The palace box check gives max |dS| = 0.0064. [Refinement data](references/palace/meta.yaml)
+
+To compare the same port segments and frequency grid in RapidMoM, run
+
+```bash
+python -m emref rapidmom hatab_megtron7_step30_1p0mm
+rapidmom run build/hatab_megtron7_step30_1p0mm/rapidmom.toml
+```
 
 ## Notes
 

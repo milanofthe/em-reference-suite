@@ -143,7 +143,8 @@ def cmd_model(args) -> int:
 
 def cmd_reference(args) -> int:
     from .solvers import palace
-    palace.reference(load_case(args.id), args.cores, args.out)
+    palace.reference(load_case(args.id), args.cores, args.out, check_box=args.check_box,
+                     box_scale=args.box_scale, refine_edges=args.refine_edges)
     return 0
 
 
@@ -177,6 +178,12 @@ def main(argv: list[str] | None = None) -> int:
     sp.add_argument("solver", choices=["palace"])
     sp.add_argument("--cores", type=int, required=True)
     sp.add_argument("--out", type=Path)
+    sp.add_argument("--check-box", action="store_true",
+                    help="Repeat the first order with twice the lateral margin and air height.")
+    sp.add_argument("--box-scale", type=float, default=1,
+                    help="Scale the lateral margin and air height together.")
+    sp.add_argument("--refine-edges", action="store_true",
+                    help="Halve the edge size at order 3 instead of increasing the order to 4.")
     sp.set_defaults(fn=cmd_reference)
     sp = sub.add_parser("rapidmom", help="Export a RapidMoM project with the Palace ports and sweep.")
     sp.add_argument("id")

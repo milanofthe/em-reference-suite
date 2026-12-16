@@ -9,6 +9,7 @@ import numpy as np
 
 from . import style
 from .case import Case, union
+from .validate import converged
 
 
 def layout(case: Case, path: Path) -> Path:
@@ -90,7 +91,8 @@ def sparams(case: Case, path: Path) -> Path:
 
     f_min, f_max = case.band
     curves = [(m.network(), None, "", m.meta.get("parameter")) for m in case.measurements() if not m.magnitude_only]
-    curves += [(r.network(), style.SOLVER[r.solver], f" {r.solver}", None) for r in case.references()]
+    refs = case.references()
+    curves += [(r.network(), style.SOLVER[r.solver], f" {r.solver}", None) for r in refs]
     if curves:
         fig, (mag, pha) = plt.subplots(2, 1, figsize=style.FIG_SIZE, sharex=True,
                                        gridspec_kw={"height_ratios": [3, 2]})
@@ -128,7 +130,9 @@ def sparams(case: Case, path: Path) -> Path:
     mag.legend(loc="best", fontsize=style.FONT_SIZE - 1)
     title = {(True, False): "measured", (False, True): "3D references",
              (True, True): "measured (solid) and 3D references (dashed)"}
-    heading = title[bool(case.measurements()), bool(case.references())]
+    heading = title[bool(case.measurements()), bool(refs)]
+    if any(not converged(r.meta) for r in refs):
+        heading = "Measurement and 3D simulation (not converged)" if case.measurements() else "3D simulation (not converged)"
     mag.set_title(heading if curves else "Measured magnitude digitized from the paper", loc="left")
     fig.tight_layout()
     style.save(fig, path)

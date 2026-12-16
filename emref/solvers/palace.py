@@ -1,7 +1,7 @@
-"""Palace reference of a case: one gmsh tetrahedral mesh of emref.model3d, solved by
-Palace at element order 2 and 3, written as reference.sNp (order 3) and meta.yaml.
+"""Palace reference of a case: Gmsh meshes of emref.model3d, solved at element orders 2
+and 3. Refine the edges or increase the order to check convergence.
 
-python -m emref reference <case> palace --cores N [--out DIR]
+python -m emref reference <case> palace --cores N [--out DIR] [--check-box]
 
 Conductors are volumes with their bulk conductivity, meshed inside. Stack boundaries
 of kind conductor are Palace Conductivity boundaries (a conducting half space), pec
@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import csv
 import datetime as _dt
+import hashlib
 import json
 import math
 import os
@@ -30,7 +31,7 @@ from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 
 from .. import model3d
-from ..case import CONVERGED_BOUND, REFERENCE_DIR, Case, max_ds
+from ..case import CONVERGED_BOUND, REFERENCE_DIR, Case, max_ds, sha256
 
 # --- parameters, all written into meta.yaml ---------------------------------------
 # Box: D = max(height of the structure, its smaller lateral extent).
@@ -81,7 +82,7 @@ def _across(geom, seg: LineString, tol: float) -> float:
                default=math.inf)
 
 
-def edge_sizes(model: model3d.Model) -> dict[tuple[float, float], list[tuple[LineString, float]]]:
+def edge_sizes(model: model3d.Model, across: int) -> dict[tuple[float, float], list[tuple[LineString, float]]]:
     """Per conductor layer (z range): its boundary edges with the mesh size there, the local
     width or gap / ACROSS. Width: to the opposite edge of the copper; gap: to the copper
     facing the edge on the layer; where the edge lies over or under copper of another layer
@@ -91,7 +92,7 @@ def edge_sizes(model: model3d.Model) -> dict[tuple[float, float], list[tuple[Lin
         if s.role in ("conductor", "via"):
             layers.setdefault((s.z0, s.z1), []).append(_polygon(s))
     layers = {z: unary_union(p) for z, p in layers.items()}
-    reach = _cap(model, None) * ACROSS          # beyond it the wavelength cap holds anyway
+    reach = _cap(model, None) * across          # beyond it the wavelength cap holds anyway
     tol = TOUCH * reach
     grounds = [b.z for b in model.boundaries.values() if b.kind != "open"]
     out = {}
@@ -112,32 +113,42 @@ def edge_sizes(model: model3d.Model) -> dict[tuple[float, float], list[tuple[Lin
                     outward = Polygon([a, b, b - n, a - n])
                     local = min(_across(inward.difference(region), seg, tol),
                                   _across(outward.intersection(region), seg, tol), ground)
-                    pieces.append((seg, local / ACROSS))
+                    pieces.append((seg, local / across))
                     for r, dz in others:
                         part = seg.intersection(r)
                         if part.length > tol and dz < local:
-                            pieces.append((part, dz / ACROSS))
+                            pieces.append((part, dz / across))
         out[(z0, z1)] = [(g, h) for g, h in pieces if h < math.inf]
     return out
 
 
-def box(model: model3d.Model) -> dict:
+def box(model: model3d.Model, scale: float = 1) -> dict:
     (x0, y0, z0), (x1, y1, z1) = model.bbox
     d = max(z1 - z0, min(x1 - x0, y1 - y0))
-    m = BOX_MARGIN * d
+    m = BOX_MARGIN * scale * d
     top = model.boundaries["top"]
-    zt = max(z1, top.z) + BOX_AIR * d if top.kind == "open" else top.z
+    zt = max(z1, top.z) + BOX_AIR * scale * d if top.kind == "open" else top.z
     return {"x": (x0 - m, x1 + m), "y": (y0 - m, y1 + m),
             "z": (model.boundaries["bottom"].z, zt)}
 
 
-def mesh(model: model3d.Model, path: Path) -> dict:
+def _face(occ, solid: model3d.Solid) -> int:
+    # OpenCASCADE reverses inner wires itself. Supply all loops counter-clockwise.
+    loops = []
+    for ring in (solid.outer, *(hole[::-1] for hole in solid.holes)):
+        pts = [occ.addPoint(x, y, solid.z0) for x, y in ring]
+        lines = [occ.addLine(a, b) for a, b in zip(pts, pts[1:] + pts[:1])]
+        loops.append(occ.addCurveLoop(lines))
+    return occ.addPlaneSurface(loops)
+
+
+def mesh(model: model3d.Model, path: Path, scale: float = 1, across: int = ACROSS) -> dict:
     """Mesh the model into path (msh 2.2); returns the attribute map and mesh sizes."""
     import gmsh
     for m in model.materials.values():
         if m.kind == "conductor" and m.pec:
             raise ValueError(f"{model.case}: PEC conductor {m.name} is not supported")
-    b = box(model)
+    b = box(model, scale)
     (bx0, bx1), (by0, by1), (bz0, bz1) = b["x"], b["y"], b["z"]
 
     gmsh.initialize()
@@ -150,12 +161,7 @@ def mesh(model: model3d.Model, path: Path) -> dict:
             if s.outer is None:
                 tag = occ.addBox(bx0, by0, s.z0, bx1 - bx0, by1 - by0, s.z1 - s.z0)
             else:
-                loops = []
-                for ring in (s.outer, *s.holes):
-                    pts = [occ.addPoint(x, y, s.z0) for x, y in ring]
-                    lines = [occ.addLine(pts[i], pts[(i + 1) % len(pts)]) for i in range(len(pts))]
-                    loops.append(occ.addCurveLoop(lines))
-                face = occ.addPlaneSurface(loops)
+                face = _face(occ, s)
                 tag = [t for d, t in occ.extrude([(2, face)], 0, 0, s.z1 - s.z0) if d == 3][0]
             inputs.append(((3, tag), s.material, s.priority))
         for p in model.ports:
@@ -213,7 +219,7 @@ def mesh(model: model3d.Model, path: Path) -> dict:
             for _, t in gmsh.model.getEntities(d):
                 up = gmsh.model.getAdjacencies(d, t)[0]
                 caps[(d, t)] = min((caps[(d + 1, int(u))] for u in up), default=_cap(model, None))
-        edges = edge_sizes(model)
+        edges = edge_sizes(model, across)
         h0 = min(h for pieces in edges.values() for _, h in pieces)
         classes: dict[float, list[tuple[int, float]]] = {}
         for _, t in gmsh.model.getEntities(1):
@@ -257,6 +263,7 @@ def mesh(model: model3d.Model, path: Path) -> dict:
     finally:
         gmsh.finalize()
     return {"volumes": attr, "boundaries": battr, "ports": pattr, "tets": tets, "box": b,
+            "scale": scale, "across": across,
             "edge_size_um": {", ".join(sorted({s.name for s in model.solids if s.role in ("conductor", "via")
                                                and (s.z0, s.z1) == z})):
                              [round(min(h for _, h in pieces), 4), round(max(h for _, h in pieces), 4)]
@@ -306,7 +313,8 @@ def config(model: model3d.Model, m: dict, mesh_path: Path, order: int, out: Path
 
 def read_s(postpro: Path, n: int) -> tuple[np.ndarray, np.ndarray]:
     """port-S.csv -> f [Hz], S [f, n, n]."""
-    rows = [r for r in csv.reader(open(postpro / "port-S.csv")) if r]
+    with (postpro / "port-S.csv").open() as stream:
+        rows = [r for r in csv.reader(stream) if r]
     head = [h.strip() for h in rows[0]]
     data = np.array([[float(x) for x in r] for r in rows[1:]])
     f = np.unique(data[:, 0])
@@ -320,8 +328,8 @@ def read_s(postpro: Path, n: int) -> tuple[np.ndarray, np.ndarray]:
         for row in data:
             if not np.isnan(row[k]):
                 s[np.searchsorted(f, row[0]), i, j] = 10 ** (row[k] / 20) * np.exp(1j * np.deg2rad(row[ph]))
-    if np.isnan(s).any():
-        raise RuntimeError(f"{postpro}/port-S.csv: S matrix incomplete")
+    if not np.isfinite(s).all() or not np.isfinite(f).all():
+        raise RuntimeError(f"{postpro}/port-S.csv: missing or nonfinite samples")
     return f * 1e9, s
 
 
@@ -336,6 +344,17 @@ def _gb(text: str) -> float:
     return float(text[:-1]) * {"K": 1e-6, "M": 1e-3, "G": 1.0, "T": 1e3}[text[-1]]
 
 
+def _check_convergence(log: str, ports: int) -> None:
+    for value in re.findall(r"did not converge, norm\(Ax-b\)/norm\(b\) = (\S+)", log):
+        residual = float(value)
+        if not math.isfinite(residual) or residual > UNCONVERGED_RESIDUAL:
+            raise RuntimeError(f"Palace linear solve failed with residual {value}")
+    # Palace also reports the sample limit when the last sample completes convergence.
+    counts = re.findall(r"Adaptive sampling [^\n]*\n[^\n]*memory = (\d+)/(\d+)", log)
+    if len(counts) != ports or any(int(m) < int(n) for m, n in counts):
+        raise RuntimeError("Palace adaptive sampling did not converge for every excitation")
+
+
 def solve(cfg: dict, work: Path, cores: int, tag: str) -> dict:
     path = work / f"config-{tag}.json"
     path.write_text(json.dumps(cfg, indent=1))
@@ -348,15 +367,11 @@ def solve(cfg: dict, work: Path, cores: int, tag: str) -> dict:
             if PROGRESS.search(line):
                 print(f"[{tag}] {line.rstrip()}", flush=True)
     log = "".join(lines)
-    (work / f"palace-{tag}.log").write_text(log)
+    (Path(cfg["Problem"]["Output"]) / "palace.log").write_text(log)
     if proc.returncode:
         sys.stdout.write("".join(lines[-20:]))
         raise RuntimeError(f"palace {tag} exited with {proc.returncode}")
-    residual = max(map(float, re.findall(r"did not converge, norm\(Ax-b\)/norm\(b\) = (\S+) ", log)),
-                   default=0.0)
-    if residual > UNCONVERGED_RESIDUAL:
-        raise RuntimeError(f"palace {tag}: linear solves did not converge (residual {residual:.1e}); "
-                           "order not written")
+    _check_convergence(log, len(cfg["Boundaries"]["LumpedPort"]))
     peak = log[log.rindex("Peak Memory"):]
     return {"runtime_s": round(time.time() - t0, 1),
             "unknowns": int(_log_value(log, r"ND \(p = \d+\): (\d+)")),
@@ -366,7 +381,7 @@ def solve(cfg: dict, work: Path, cores: int, tag: str) -> dict:
 
 def _cpu() -> str:
     try:
-        for line in open("/proc/cpuinfo"):
+        for line in Path("/proc/cpuinfo").read_text().splitlines():
             if line.startswith("model name"):
                 return line.split(":", 1)[1].strip()
     except OSError:
@@ -375,14 +390,16 @@ def _cpu() -> str:
 
 
 def write(case: Case, out: Path, model: model3d.Model, m: dict, levels: list[dict],
-          nets: list, cores: int) -> None:
+          nets: list, cores: int, box_series: list[dict]) -> None:
     last = levels[-1]
     nets[-1].write_touchstone(str(out / "reference"), form="ri")
     entries = []
     for k, lv in enumerate(levels):
         e = {"label": f"element order {lv['order']}", "unknowns": lv["unknowns"]}
+        if lv["across"] != ACROSS:
+            e["label"] += f", {lv['across']} elements across"
         if k:
-            e["max_ds_to_previous"] = round(max_ds(nets[k], nets[k - 1], case.band)[0], 5)
+            e["max_ds_to_previous"] = max_ds(nets[k], nets[k - 1], case.band)[0]
         entries.append(e)
     unmodelled = [f"{mt.name}: {what}" for mt in model.materials.values()
                   for what, v in (("dispersion", mt.dispersion), ("roughness", mt.roughness)) if v]
@@ -397,9 +414,9 @@ def write(case: Case, out: Path, model: model3d.Model, m: dict, levels: list[dic
                            "conductor": "Conductivity boundary (half space)", "pec": "PEC"},
             "box_um": {k: [round(v, 3) for v in m["box"][k]] for k in "xyz"},
             "box_rule": {"D": "max(structure height, smaller lateral structure extent)",
-                         "margin_D": BOX_MARGIN, "air_D": BOX_AIR},
+                         "margin_D": BOX_MARGIN * m["scale"], "air_D": BOX_AIR * m["scale"]},
             "mesh": {"tets": m["tets"], "generator": "gmsh HXT, single-threaded",
-                     "rule": {"across": ACROSS, "growth": GROWTH, "per_wavelength": PER_WAVELENGTH,
+                     "rule": {"across": m["across"], "growth": GROWTH, "per_wavelength": PER_WAVELENGTH,
                               "size_class": round(SIZE_CLASS, 4)},
                      "edge_size_um": m["edge_size_um"]},
             "ports": "lumped, R = z0, every port excited in turn",
@@ -408,8 +425,7 @@ def write(case: Case, out: Path, model: model3d.Model, m: dict, levels: list[dic
             "linear": LINEAR,
             "dielectrics": "er, loss tangent and bulk conductivity, constant over frequency",
             "not_modelled": unmodelled,
-            "extra_order": f"order {EXTRA_ORDER} when order {ORDERS[-1]} vs {ORDERS[-2]} is above "
-                           "the bound and its estimated memory fits",
+            "level_tets": [lv["tets"] for lv in levels],
             "level_runtime_s": [lv["runtime_s"] for lv in levels],
             "level_memory_gb": [lv["memory_peak_gb"] for lv in levels],
         },
@@ -419,6 +435,8 @@ def write(case: Case, out: Path, model: model3d.Model, m: dict, levels: list[dic
         "memory_peak_gb": last["memory_peak_gb"],
         "machine": {"cpu": _cpu(), "cores": cores},
     }
+    if box_series:
+        meta["box_series"] = box_series
     (out / "meta.yaml").write_text(yaml.safe_dump(meta, sort_keys=False), encoding="utf-8")
 
 
@@ -439,53 +457,104 @@ def _memory_ratio(p: int, q: int) -> float:
     return nd_per_tet(q) * per_element(q) / (nd_per_tet(p) * per_element(p))
 
 
-def _previous(out: Path, meta: dict | None, order: int, tets: int) -> dict | None:
-    """A level already solved on the same mesh in out (meta.yaml read before this run, and
-    p<order>/port-S.csv)."""
-    try:
-        k = [lv["label"] for lv in meta["levels"]].index(f"element order {order}")
-    except (OSError, ValueError, KeyError, TypeError):
-        return None
-    if meta["model"]["mesh"]["tets"] != tets or not (out / f"p{order}" / "port-S.csv").exists():
-        return None
-    return {"runtime_s": meta["model"]["level_runtime_s"][k],
-            "memory_peak_gb": meta["model"].get("level_memory_gb", [meta["memory_peak_gb"]] * (k + 1))[k],
-            "unknowns": meta["levels"][k]["unknowns"], "version": meta["version"]}
+def _level(cfg: dict, work: Path, cores: int, mesh_hash: str) -> dict:
+    """Resume a completed order only for the same mesh and physical and solver inputs."""
+    post = Path(cfg["Problem"]["Output"])
+    stamp = post / "level.json"
+    csv_path = post / "port-S.csv"
+    order = cfg["Solver"]["Order"]
+    inputs = {**cfg, "Model": {**cfg["Model"], "Mesh": mesh_hash}, "cores": cores, "cpu": _cpu()}
+    key = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
+    if stamp.exists() and csv_path.exists():
+        saved = json.loads(stamp.read_text())
+        if saved["inputs"] == key and saved["csv"] == sha256(csv_path):
+            print(f"[p{order}] taken from {post}", flush=True)
+            return saved["level"]
+    post.mkdir(parents=True, exist_ok=True)
+    stamp.unlink(missing_ok=True)
+    csv_path.unlink(missing_ok=True)
+    level = solve(cfg, work, cores, f"p{order}")
+    stamp.write_text(json.dumps({"inputs": key, "csv": sha256(csv_path),
+                                 "level": level}))
+    return level
 
 
-def reference(case: Case, cores: int, out: Path | None = None) -> None:
+def _network(post: Path, model: model3d.Model):
     import skrf
-    out = Path(out) if out else case.directory / REFERENCE_DIR / "palace"
+    f, s = read_s(post, len(model.ports))
+    # Palace writes frequencies in GHz with nine significant digits.
+    if len(f) != FREQ_POINTS or not np.allclose(f, np.linspace(*model.band_hz, FREQ_POINTS),
+                                                rtol=5e-9, atol=0):
+        raise RuntimeError(f"{post}/port-S.csv: unexpected frequency grid")
+    return skrf.Network(frequency=skrf.Frequency.from_f(f, unit="hz"), s=s,
+                        z0=[p.z0_ohm for p in model.ports])
+
+
+def reference(case: Case, cores: int, out: Path | None = None, *,
+              check_box: bool = False, box_scale: float = 1, refine_edges: bool = False) -> None:
+    if not math.isfinite(box_scale) or box_scale <= 0:
+        raise ValueError("The box scale must be finite and positive")
+    out = Path(out).resolve() if out else case.directory / REFERENCE_DIR / "palace"
     out.mkdir(parents=True, exist_ok=True)
     model = model3d.build(case)
-    work = Path(tempfile.mkdtemp(prefix=f"palace-{case.id}-"))
-    t0 = time.time()
-    mesh_path = work / "mesh.msh"
-    m = mesh(model, mesh_path)
-    print(f"[mesh] {m['tets']} tets in {time.time() - t0:.0f} s, edge sizes {m['edge_size_um']}, "
-          f"box {m['box']}", flush=True)
-    levels, nets = [], []
-    orders = list(ORDERS)
-    meta = yaml.safe_load((out / "meta.yaml").read_text(encoding="utf-8")) if (out / "meta.yaml").exists() else None
-    for order in orders:
-        post = out / f"p{order}"
-        lv = _previous(out, meta, order, m["tets"])
-        if lv:
-            print(f"[p{order}] taken from {post}", flush=True)
-        else:
-            lv = solve(config(model, m, mesh_path, order, post), work, cores, f"p{order}")
-        f, s = read_s(post, len(model.ports))
-        nets.append(skrf.Network(frequency=skrf.Frequency.from_f(f, unit="hz"), s=s,
-                                 z0=[p.z0_ohm for p in model.ports]))
-        levels.append({"order": order, **lv})
-        write(case, out, model, m, levels, nets, cores)
-        print(f"[p{order}] {lv['unknowns']} unknowns, {lv['runtime_s']:.0f} s, "
-              f"{lv['memory_peak_gb']} GB, written to {out}", flush=True)
-        if order == ORDERS[-1] and len(nets) > 1:
-            ds = max_ds(nets[-1], nets[-2], case.band)[0]
-            gb = lv["memory_peak_gb"] * _memory_ratio(order, EXTRA_ORDER)
-            fits = gb < _memory_limit_gb()
-            print(f"[p{order}] max |dS| to p{ORDERS[-2]} {ds:.4f}; p{EXTRA_ORDER} estimated "
-                  f"{gb:.1f} GB of {_memory_limit_gb():.1f} GB", flush=True)
-            if ds > CONVERGED_BOUND and fits:
-                orders.append(EXTRA_ORDER)
+    with tempfile.TemporaryDirectory(prefix=f"palace-{case.id}-") as tmp:
+        _reference(case, model, cores, out, Path(tmp), check_box, box_scale, refine_edges)
+
+
+def _reference(case, model, cores, out, work, check_box, box_scale, refine_edges):
+
+    def prepare(scale, across=ACROSS):
+        t0 = time.time()
+        path = work / f"mesh-{scale}-{across}.msh"
+        m = mesh(model, path, scale, across)
+        print(f"[mesh] {m['tets']} tets in {time.time() - t0:.0f} s, edge sizes {m['edge_size_um']}, "
+              f"box {m['box']}", flush=True)
+        return m, path, sha256(path)
+
+    def run(prepared, order, post):
+        attrs, path, digest = prepared
+        cfg = config(model, attrs, path, order, post)
+        level = _level(cfg, work, cores, digest)
+        try:
+            return level, _network(post, model)
+        except Exception:
+            (post / "level.json").unlink(missing_ok=True)
+            raise
+
+    levels, nets, box_series = [], [], []
+
+    def record(prepared, order):
+        m = prepared[0]
+        suffix = "-fine" if m["across"] != ACROSS else ""
+        post = out / f"p{order}{suffix}"
+        lv, net = run(prepared, order, post)
+        levels.append({"order": order, "across": m["across"], "tets": m["tets"], **lv})
+        nets.append(net)
+        print(f"[{post.name}] {lv['unknowns']} unknowns, {lv['runtime_s']:.0f} s, "
+              f"{lv['memory_peak_gb']} GB, written to {post}", flush=True)
+
+    current = prepare(box_scale)
+    record(current, ORDERS[0])
+    if check_box:
+        other, enlarged = run(prepare(2 * box_scale), ORDERS[0], out / "box2")
+        delta = max_ds(nets[0], enlarged, case.band)[0]
+        box_series = [
+            {"label": f"base box, order {ORDERS[0]}", "unknowns": levels[0]["unknowns"]},
+            {"label": f"double margin and air, order {ORDERS[0]}", "unknowns": other["unknowns"],
+             "max_ds_to_previous": delta},
+        ]
+        print(f"[box] max |dS| at p{ORDERS[0]}: {delta:.5f}", flush=True)
+    record(current, ORDERS[1])
+    ds = max_ds(nets[-1], nets[-2], case.band)[0]
+    print(f"[p{ORDERS[1]}] max |dS| to p{ORDERS[0]} {ds:.5f}", flush=True)
+    if box_series and box_series[-1]["max_ds_to_previous"] > CONVERGED_BOUND:
+        print("[box] Increase the box scale before further refinement.", flush=True)
+    elif refine_edges:
+        current = prepare(box_scale, 2 * ACROSS)
+        record(current, ORDERS[1])
+    elif ds > CONVERGED_BOUND:
+        gb = levels[-1]["memory_peak_gb"] * _memory_ratio(ORDERS[1], EXTRA_ORDER)
+        print(f"[p{EXTRA_ORDER}] estimated {gb:.1f} GB of {_memory_limit_gb():.1f} GB", flush=True)
+        if gb < _memory_limit_gb():
+            record(current, EXTRA_ORDER)
+    write(case, out, model, current[0], levels, nets, cores, box_series)
