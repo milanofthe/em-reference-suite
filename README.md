@@ -196,7 +196,7 @@ and traces from the cited inputs. The Antmicro projects share one board layout.
 <td width="50%"><a href="cases/yeo_rf35_meander"><img src="cases/yeo_rf35_meander/layout.svg" width="100%"></a></td>
 <td width="50%"><img src="cases/yeo_rf35_meander/sparams.svg" width="100%"></td>
 </tr>
-<tr><td colspan="2"><a href="cases/yeo_rf35_patch"><b>Inset-fed rectangular patch, 2.5 GHz, RF-35</b></a><br>pcb | antenna | stack yeo_rf35 | 1 port | 2.4673-2.6011 GHz | reconstructed, 5 values not stated by the source | references: none<br><a href="https://www.mdpi.com/1424-8220/19/21/4660">source</a> | <a href="https://doi.org/10.3390/s19214660">doi:10.3390/s19214660</a> | CC-BY-4.0</td></tr>
+<tr><td colspan="2"><a href="cases/yeo_rf35_patch"><b>Inset-fed rectangular patch, 2.5 GHz, RF-35</b></a><br>pcb | antenna | stack yeo_rf35 | 1 port | 2.4673-2.6011 GHz | reconstructed, 5 values not stated by the source | references: palace (not converged)<br><a href="https://www.mdpi.com/1424-8220/19/21/4660">source</a> | <a href="https://doi.org/10.3390/s19214660">doi:10.3390/s19214660</a> | CC-BY-4.0</td></tr>
 <tr>
 <td width="50%"><a href="cases/yeo_rf35_patch"><img src="cases/yeo_rf35_patch/layout.svg" width="100%"></a></td>
 <td width="50%"><img src="cases/yeo_rf35_patch/sparams.svg" width="100%"></td>
