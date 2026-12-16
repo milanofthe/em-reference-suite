@@ -89,34 +89,47 @@ def sparams(case: Case, path: Path) -> Path:
     import matplotlib.pyplot as plt
 
     f_min, f_max = case.band
-    fig, (mag, pha) = plt.subplots(2, 1, figsize=style.FIG_SIZE, sharex=True,
-                                   gridspec_kw={"height_ratios": [3, 2]})
-    # Measured: solid, one colour per S-parameter. References: one colour per
-    # solver, one dash pattern per S-parameter.
-    curves = [(m.network(), None, "") for m in case.measurements()]
-    curves += [(r.network(), style.SOLVER[r.solver], f" {r.solver}") for r in case.references()]
-    for net, solver_color, suffix in curves:
+    curves = [(m.network(), None, "", m.meta.get("parameter")) for m in case.measurements() if not m.magnitude_only]
+    curves += [(r.network(), style.SOLVER[r.solver], f" {r.solver}", None) for r in case.references()]
+    if curves:
+        fig, (mag, pha) = plt.subplots(2, 1, figsize=style.FIG_SIZE, sharex=True,
+                                       gridspec_kw={"height_ratios": [3, 2]})
+    else:
+        fig, mag = plt.subplots(figsize=style.FIG_SIZE)
+        pha = None
+    traces = [m for m in case.measurements() if m.magnitude_only]
+    for m in traces:
+        f, data = m.magnitudes()
+        for key, db in data.items():
+            label = f"{key} {m.label}" if len(traces) > 1 else key
+            mag.plot(f / 1e9, db, color=style.SERIES[(int(key[1]) - 1) % len(style.SERIES)],
+                     marker=".", label=label)
+    for net, solver_color, suffix, parameter in curves:
         keep = (net.f >= f_min) & (net.f <= f_max)
         f = net.f[keep] / 1e9
         for k, (i, j) in enumerate(_curves(net.nports)):
             s = net.s[keep, i, j]
+            if parameter:
+                k = (int(parameter[1]) - 1) % len(style.SERIES)
             color, ls = ((style.SERIES[k], "-") if solver_color is None
                          else (solver_color, style.DASHES[k]))
             mag.plot(f, 20 * np.log10(np.abs(s)), ls=ls, color=color,
-                     label=f"S{i + 1}{j + 1}{suffix}")
+                     label=parameter or f"S{i + 1}{j + 1}{suffix}")
             pha.plot(f, np.degrees(np.angle(s)), ls=ls, color=color)
-    for ax in (mag, pha):
+    for ax in fig.axes:
         ax.grid(True)
         ax.set_xlim(f_min / 1e9, f_max / 1e9)
     mag.set_ylabel("|S| [dB]")
-    pha.set_ylabel("phase [deg]")
-    pha.set_ylim(-180, 180)
-    pha.set_yticks([-180, -90, 0, 90, 180])
-    pha.set_xlabel("f [GHz]")
+    if pha is not None:
+        pha.set_ylabel("phase [deg]")
+        pha.set_ylim(-180, 180)
+        pha.set_yticks([-180, -90, 0, 90, 180])
+    fig.axes[-1].set_xlabel("f [GHz]")
     mag.legend(loc="best", fontsize=style.FONT_SIZE - 1)
     title = {(True, False): "measured", (False, True): "3D references",
              (True, True): "measured (solid) and 3D references (dashed)"}
-    mag.set_title(title[bool(case.measurements()), bool(case.references())], loc="left")
+    heading = title[bool(case.measurements()), bool(case.references())]
+    mag.set_title(heading if curves else "Measured magnitude digitized from the paper", loc="left")
     fig.tight_layout()
     style.save(fig, path)
     plt.close(fig)

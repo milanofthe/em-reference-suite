@@ -1,0 +1,67 @@
+name: antmicro_si
+title: Antmicro four-layer FR4, SI test board revision 1.0.1
+source:
+  authors: [Antmicro]
+  title: Signal Integrity Test Board
+  url: https://github.com/antmicro/signal-integrity-test-board
+  commit: de0b5922c372481bb146cbd1d0a9f3b7e97c124a
+  license: Apache-2.0
+  files:
+  - path: si-simulation-test-board.kicad_pcb
+    sha256: ad22910fb65d87b9506a860a2fc9a6ad8ddb0af7743be3a9df40e4edd2c2a318
+boundaries: {bottom: open, top: open}
+lateral: outline
+dielectrics:
+- {name: Air, thickness_um: 35, er: 1, tand: 0, provenance: assumed}
+- {name: FR4, thickness_um: 1510, er: 4.18, tand: 0.02, provenance: published}
+conductors:
+- name: BOT
+  kind: metal
+  gds: [1, 0]
+  z_um: [0, 35]
+  sigma_s_per_m: 58000000
+  provenance: {default: published, sigma_s_per_m: assumed}
+- name: IN2
+  kind: metal
+  gds: [2, 0]
+  z_um: [155, 190]
+  sigma_s_per_m: 58000000
+  provenance: {default: published, sigma_s_per_m: assumed}
+- name: IN1
+  kind: metal
+  gds: [3, 0]
+  z_um: [1390, 1425]
+  sigma_s_per_m: 58000000
+  provenance: {default: published, sigma_s_per_m: assumed}
+- name: TOP
+  kind: metal
+  gds: [4, 0]
+  z_um: [1545, 1580]
+  sigma_s_per_m: 58000000
+  provenance: {default: published, sigma_s_per_m: assumed}
+- name: PTH1
+  kind: via
+  gds: [5, 0]
+  z_um: [35, 155]
+  sigma_s_per_m: 58000000
+  provenance: {default: reconstructed, sigma_s_per_m: assumed}
+- name: PTH2
+  kind: via
+  gds: [6, 0]
+  z_um: [190, 1390]
+  sigma_s_per_m: 58000000
+  provenance: {default: reconstructed, sigma_s_per_m: assumed}
+- name: PTH3
+  kind: via
+  gds: [7, 0]
+  z_um: [1425, 1545]
+  sigma_s_per_m: 58000000
+  provenance: {default: reconstructed, sigma_s_per_m: assumed}
+notes: >-
+  The KiCad stack has two 120 um cores and a 1200 um prepreg with identical
+  nominal dielectric properties. The FR4 span includes the two embedded
+  35 um copper layers. Air surrounds the exposed bottom copper. The model
+  omits the two 10 um solder masks, surface roughness and silk. The 252
+  through vias use solid copper cylinders at the drill diameter because
+  the plating thickness is unknown. Each hole has three spans so that
+  the two internal lands connect to the barrel.

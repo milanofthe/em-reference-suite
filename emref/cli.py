@@ -1,6 +1,6 @@
 """python -m emref {validate,build,check,list,model,reference}
 
-build  writes every generated file (figures, case READMEs, the gallery).
+build  writes every generated file (figures, projects, case READMEs, the gallery).
 check  validates and rebuilds in memory; fails when a committed file is stale.
 model  prints the solver-neutral 3D model of a case (emref.model3d).
 reference  computes a case's 3D reference with a solver driver (emref.solvers).
@@ -12,9 +12,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import render, report
 import yaml
 
+from . import rapidmom, render, report
 from .case import Case, iter_cases, load_case, validate_schema
 from .stack import ROOT, STACK_DIR, load_stack
 from .validate import check_case, check_stack
@@ -31,6 +31,7 @@ def _artefacts(case: Case, out: Path) -> dict[Path, bytes]:
     # matplotlib writes platform line endings; the committed files are LF everywhere
     files = {case.directory / n: (out / n).read_bytes().replace(b"\r\n", b"\n")
              for n in (report.LAYOUT_SVG, report.SPARAMS_SVG)}
+    files[case.directory / rapidmom.PROJECT] = rapidmom.project(case).encode()
     files[case.directory / "README.md"] = report.case_readme(case).encode()
     return files
 

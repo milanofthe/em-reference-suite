@@ -1,0 +1,89 @@
+id: quinapaxi_ring_d
+title: Capacitively coupled microstrip ring D, 15.13 mm mean radius, FR4
+family: resonator
+domain: pcb
+source:
+  title: Dielectric Characterization of PCB Laminate Materials Using Improved Capacitive Coupled Ring
+    Resonators
+  authors:
+  - Evelyn Quinapaxi Cabrera
+  - Aldrin Reyes Narvaez
+  - Hernan Barba Molina
+  url: https://mdpi-res.com/d_attachment/engproc/engproc-47-00011/article_deploy/engproc-47-00011.pdf
+  doi: 10.3390/engproc2023047011
+  citation: Eng. Proc. 47(1), 11 (2023). Copyright 2023 by the authors. The layouts and data are adapted
+    under https://creativecommons.org/licenses/by/4.0/.
+  license: CC-BY-4.0
+  files:
+  - path: engproc-47-00011.pdf
+    sha256: 209d63fd16b75b75658323bf09a0ae0d5c5a167ad258d40d331c24cea82422e6
+stack: stack.yaml
+layout:
+  file: layout.gds
+  provenance: reconstructed
+  outline_layer:
+  - 100
+  - 0
+ports:
+- name: P1
+  kind: edge
+  layer: TOP
+  reference: bottom_boundary
+  segment:
+  - - -31500
+    - -1385
+  - - -31500
+    - 1385
+  z0_ohm: 50
+- name: P2
+  kind: edge
+  layer: TOP
+  reference: bottom_boundary
+  segment:
+  - - 31500
+    - -1385
+  - - 31500
+    - 1385
+  z0_ohm: 50
+reference_ports:
+- name: P1
+  kind: vertical
+  from: bottom_boundary
+  to: TOP
+  segment:
+  - - -31500
+    - -1385
+  - - -31500
+    - 1385
+  z0_ohm: 50
+- name: P2
+  kind: vertical
+  from: bottom_boundary
+  to: TOP
+  segment:
+  - - 31500
+    - -1385
+  - - 31500
+    - 1385
+  z0_ohm: 50
+measurements:
+- label: figure4
+  file: measured/figure4.csv
+  quantity: magnitude_db
+  reference_plane: The authors used SMA launches. The exact reference planes are unspecified.
+  calibration: The paper does not specify calibration or de-embedding.
+  instrument: Vector network analyzer (model unspecified)
+  notes: Figure 4(d) shows measured S21 in blue. The CSV retains the interior vector vertices, excluding
+    both clipped ends. The axes span 1615 to 1840 MHz and -10 to -3 dB. Rounding to 1 MHz and 0.001 dB
+    gives half-steps of 0.5 MHz and 0.0005 dB. Table 2 reports 1722 MHz and -3.9608 dB at the peak. The
+    paper gives no VNA uncertainty or phase.
+band:
+  f_min_hz: 1653000000
+  f_max_hz: 1803000000
+notes: Section 3 gives the mean radius, 2.77 mm ring and feed widths and 0.3 mm gap. Figure 3(d) gives
+  an estimated 63 mm square board from a 224 px feed-axis length and a 107 px mean ring diameter, rounded
+  to the nearest mm. The centered feeds end at the board edges. The layout omits corner cuts and connectors.
+  The coupling strips appear as wide as the feeds and extend about 30 degrees on each side of the feed
+  axis in Figure 3. Section 2 discusses saturation at 30 degrees but does not state the fabricated aperture.
+  The authors fitted both dielectric parameters to this S21 trace. The fit may include effects of the
+  launches and VNA calibration.

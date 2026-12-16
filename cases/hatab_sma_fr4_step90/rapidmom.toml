@@ -1,0 +1,63 @@
+# Generated from case.yaml and the stack by python -m emref build.
+# The planar ground is a PEC. The stack specifies finite conductivity.
+# The measurements use the line impedance. The project uses 50 ohms. Renormalize before comparing S-parameters.
+# The simulated plane for P1 is at the drawn edge. The measured plane is 2000 um inside it.
+# The simulated plane for P2 is at the drawn edge. The measured plane is 2000 um inside it.
+name = "hatab_sma_fr4_step90"
+
+[units]
+length = "um"
+
+[stack]
+
+[[stack.layer]]
+name = "ground"
+z = 0
+material = { model = "pec" }
+
+[[stack.layer]]
+name = "FR4 core"
+z = 0
+thickness = 1520
+material = { model = "djordjevic_sarkar", eps_r = 4.839, tan_d = 0.0202, freq = 1000000000.0, f1 = 1000.0, f2 = 1000000000000.0 }
+
+[[stack.metal]]
+name = "TOP"
+gds = [1, 0]
+z = 1520
+thickness = 35
+sigma = 58000000.0
+
+[layout]
+gds = "layout.gds"
+
+[[port]]
+name = "P1"
+kind = "grounded"
+metal = "TOP"
+at = [[0.0, -1470.5], [0.0, 1470.5]]
+calibrated = true
+
+[[port]]
+name = "P2"
+kind = "grounded"
+metal = "TOP"
+at = [[24000.0, 1470.5], [24000.0, -1470.5]]
+calibrated = true
+
+[mesh]
+cell = 648.968469903
+tolerance = 12.9793693981
+fill_holes = 12.9793693981
+
+[sweep]
+band = [100000000.0, 14000000000.0]
+points = 279
+tol = 0.001
+
+[gf]
+store = "rapidmom.gf"
+tol = 0.0001
+
+[output]
+touchstone = "rapidmom.s2p"

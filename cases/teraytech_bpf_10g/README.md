@@ -9,6 +9,14 @@ Status: **incomplete**, 3 open questions | references: none
 <td width="50%"><img src="sparams.svg" width="100%"></td>
 </tr></table>
 
+## RapidMoM
+
+Run the [project](rapidmom.toml) from the suite root.
+
+```bash
+rapidmom run cases/teraytech_bpf_10g/rapidmom.toml
+```
+
 ## Source
 
 - Authors: TerayTech RF Works
@@ -52,7 +60,7 @@ From FAB_DOC.md of the source: RO4350B for the RF layer (Dk 3.66, Df 0.0037, 0.2
 
 ## Notes
 
-Ports are placed where the signal trace meets the board edge, as edge ports to the ground plane under the laminate. The ground pads beside the trace at both edges are the launch pads of the connectors.
+Ports are placed where the signal trace meets the board edge, as edge ports to the ground plane under the laminate. The ground pads beside the trace at both edges are the launch pads of the connectors. RapidMoM stable-2026-12-16 reports a 2.75 mm edge in the ground pour at 9.005 GHz despite the 0.58 mm nominal cell. Check the mesh before using the high-frequency response.
 
 ## Open questions
 

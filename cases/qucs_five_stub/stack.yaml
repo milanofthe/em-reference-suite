@@ -1,0 +1,27 @@
+name: qucs_stub_subst1
+title: Subst1 microstrip, 1.55 mm
+source:
+  authors: [Qucs-RFlayout contributors]
+  url: https://github.com/thomaslepoix/Qucs-RFlayout/blob/0a912dbdb9762b85be4b9566ae000b0938ef8046/test/stub/stub.sch
+  license: GPL-3.0
+boundaries:
+  bottom: pec
+  top: open
+lateral: infinite
+dielectrics:
+- name: Subst1
+  thickness_um: 1550
+  er: 4.7
+  tand: 0.014
+  provenance: published
+conductors:
+- name: TOP
+  kind: metal
+  gds: [1, 0]
+  z_um: [1550, 1585]
+  sigma_s_per_m: 59594755.6615
+  provenance: published
+notes: >-
+  The Qucs Subst1 parameters specify the nominal substrate and copper.
+  Conductivity is the reciprocal of 16.78 nOhm m. The model assumes smooth copper
+  and a planar PEC return. The schematic gives 0.15 um surface roughness.

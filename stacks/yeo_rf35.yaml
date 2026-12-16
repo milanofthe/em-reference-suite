@@ -1,0 +1,31 @@
+name: yeo_rf35
+title: RF-35 laminate, 0.76 mm over a ground plane
+source:
+  authors: [Junho Yeo, Jong-Ig Lee]
+  url: https://www.mdpi.com/1424-8220/19/21/4660
+  doi: 10.3390/s19214660
+  license: CC-BY-4.0
+  citation: Sensors 19 (2019), 4660, Sections 2 and 4. Copyright 2019 by the authors. The stack
+    is adapted under https://creativecommons.org/licenses/by/4.0/.
+boundaries:
+  bottom:
+    sigma_s_per_m: 58000000.0
+    provenance: assumed
+  top: open
+lateral: outline
+dielectrics:
+- name: RF-35
+  thickness_um: 760
+  er: 3.5
+  tand: 0.0018
+  provenance: published
+conductors:
+- name: TOP
+  kind: metal
+  gds: [1, 0]
+  z_um: [760, 795]
+  sigma_s_per_m: 58000000.0
+  provenance: assumed
+notes: The paper gives the nominal laminate properties. The model assumes smooth copper
+  with a 35 um top foil and bulk conductivity on both faces. The board measures 80 mm
+  on each side. The unloaded measurements have air above the patch.

@@ -1,0 +1,107 @@
+# Generated from case.yaml and the stack by python -m emref build.
+# The dielectric layers extend beyond the board outline. Any PEC boundary is infinite.
+# The loss tangent of FR4 is specified without a frequency. The dispersion model uses the band centre (3.05e+09 Hz).
+name = "antmicro_si_filter"
+
+[units]
+length = "um"
+
+[stack]
+
+[[stack.layer]]
+name = "Air"
+z = 0
+thickness = 35
+material = { model = "lossless", eps_r = 1 }
+
+[[stack.layer]]
+name = "FR4"
+z = 35
+thickness = 1510
+material = { model = "djordjevic_sarkar", eps_r = 4.18, tan_d = 0.02, freq = 3050000000.0 }
+
+[[stack.metal]]
+name = "BOT"
+gds = [1, 0]
+z = 0
+thickness = 35
+sigma = 58000000
+
+[[stack.metal]]
+name = "IN2"
+gds = [2, 0]
+z = 155
+thickness = 35
+sigma = 58000000
+
+[[stack.metal]]
+name = "IN1"
+gds = [3, 0]
+z = 1390
+thickness = 35
+sigma = 58000000
+
+[[stack.metal]]
+name = "TOP"
+gds = [4, 0]
+z = 1545
+thickness = 35
+sigma = 58000000
+
+[[stack.metal]]
+name = "PTH1"
+gds = [5, 0]
+z = 35
+thickness = 120
+sigma = 58000000
+model = "none/faces"
+
+[[stack.metal]]
+name = "PTH2"
+gds = [6, 0]
+z = 190
+thickness = 1200
+sigma = 58000000
+model = "none/faces"
+
+[[stack.metal]]
+name = "PTH3"
+gds = [7, 0]
+z = 1425
+thickness = 120
+sigma = 58000000
+model = "none/faces"
+
+[layout]
+gds = "../antmicro_si_meander/layout.gds"
+
+[[port]]
+name = "J19"
+kind = "between"
+plus = { metal = "TOP", at = [[2325.0, 23247.501], [2325.0, 25537.501]] }
+minus = { metal = "IN2", at = [[2325.0, 23247.501], [2325.0, 25537.501]] }
+z0 = 50.0
+
+[[port]]
+name = "J20"
+kind = "between"
+plus = { metal = "TOP", at = [[47825.0, 23232.5], [47825.0, 25522.5]] }
+minus = { metal = "IN2", at = [[47825.0, 23232.5], [47825.0, 25522.5]] }
+z0 = 50.0
+
+[mesh]
+cell = 1629.25871448
+tolerance = 32.5851742895
+fill_holes = 32.5851742895
+
+[sweep]
+band = [100000000.0, 6000000000.0]
+points = 1001
+tol = 0.001
+
+[gf]
+store = "rapidmom.gf"
+tol = 0.0001
+
+[output]
+touchstone = "rapidmom.s2p"

@@ -1,0 +1,71 @@
+id: weng_wideband_bpf
+title: Wideband edge-coupled band-pass filter, 2.45 GHz, RO4003C
+family: filter
+domain: pcb
+source:
+  title: Design and Optimization of Compact Microstrip Wideband Bandpass Filter Using Taguchi's Method
+  authors: [Wei-Chung Weng]
+  url: https://doi.org/10.1109/ACCESS.2022.3213067
+  doi: 10.1109/ACCESS.2022.3213067
+  citation: W.-C. Weng, IEEE Access, vol. 10, pp. 107242-107249, 2022.
+  license: CC-BY-4.0
+  files:
+  - path: data/pcb/wideband_bpf.json
+    sha256: 1177a6acc7bf79538c9b5a6943a8b2fb59b5473e2cd011d20c6386c2e216e715
+  - path: examples/projects/pcb_wideband_bpf/weng2022_fig6.csv
+    sha256: cd2b0c77c66193816e54014ad44b108637e0eeb4223418c2df6b990c0ea9f453
+stack: stack.yaml
+layout:
+  file: layout.gds
+  provenance: reconstructed
+ports:
+- name: P1
+  kind: line
+  layer: TOP
+  reference: bottom_boundary
+  segment: [[-567.5, 7940], [1202.5, 7940]]
+  z0_ohm: 50
+- name: P2
+  kind: line
+  layer: TOP
+  reference: bottom_boundary
+  segment: [[-567.5, -7940], [1202.5, -7940]]
+  z0_ohm: 50
+reference_ports:
+- name: P1
+  kind: vertical
+  from: bottom_boundary
+  to: TOP
+  segment: [[-567.5, 7940], [1202.5, 7940]]
+  z0_ohm: 50
+- name: P2
+  kind: vertical
+  from: bottom_boundary
+  to: TOP
+  segment: [[-567.5, -7940], [1202.5, -7940]]
+  z0_ohm: 50
+measurements:
+- label: fig6
+  file: measured/fig6.csv
+  quantity: magnitude_db
+  reference_plane: The model places the ports at the feed ends. The measurement planes are unknown.
+  calibration: The paper does not specify the calibration or de-embedding.
+  instrument: Agilent 5230A
+  notes: >-
+    RapidMoM's digitization of Fig. 6 (p. 107247, CC BY 4.0) gives the measured S11 and
+    S21 magnitudes to about 0.5 dB and 10 MHz. Values near 0 dB can read up to 0.5 dB high.
+    Deep notches can be several dB too shallow. The importer keeps these readings, converts
+    GHz to Hz and excludes the IE3D simulation. The text reports 0.43 dB insertion loss
+    at 2.18 GHz and a measured 3 dB band of 1.85 to 3.19 GHz.
+band:
+  f_min_hz: 500000000
+  f_max_hz: 4500000000
+notes: >-
+  RapidMoM reconstructs the topology of Fig. 2 (p. 107244) using the prototype in Fig. 5
+  (p. 107247). Table 3 gives L1 through L6 as 18.39, 4.45, 13.67, 1.51, 10.30 and 1.99 mm
+  and w2 as 0.40 mm. Section III-B (p. 107246) sets w1 to 0.2 mm, w3 to 0.635 mm, a to
+  0.32 mm, g to 0.12 mm and the feed width and length to 1.77 and 3.5 mm. The layout
+  and digitization come from RapidMoM revisions 8b4957b77 and d4afadac3 respectively.
+  The source article is licensed under https://creativecommons.org/licenses/by/4.0/.
+open_questions:
+- The copper thickness and the calibration planes are unknown.

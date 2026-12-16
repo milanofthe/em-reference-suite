@@ -1,0 +1,62 @@
+# Generated from case.yaml and the stack by python -m emref build.
+# The planar ground is a PEC. The stack specifies finite conductivity.
+# The loss tangent of Megtron 7 prepreg is specified without a frequency. The dispersion model uses the band centre (7.55e+10 Hz).
+# The measurements use the line impedance. The project uses 50 ohms. Renormalize before comparing S-parameters.
+name = "hatab_megtron7_step30_7p5mm"
+
+[units]
+length = "um"
+
+[stack]
+
+[[stack.layer]]
+name = "ground"
+z = 0
+material = { model = "pec" }
+
+[[stack.layer]]
+name = "Megtron 7 prepreg"
+z = 0
+thickness = 48
+material = { model = "djordjevic_sarkar", eps_r = 3.04, tan_d = 0.0022, freq = 75500000000.0 }
+
+[[stack.metal]]
+name = "TOP"
+gds = [1, 0]
+z = 48
+thickness = 13
+sigma = 58000000.0
+
+[layout]
+gds = "layout.gds"
+
+[[port]]
+name = "P1"
+kind = "grounded"
+metal = "TOP"
+at = [[0.0, -47.0], [0.0, 47.0]]
+calibrated = true
+
+[[port]]
+name = "P2"
+kind = "grounded"
+metal = "TOP"
+at = [[8500.0, -47.0], [8500.0, 47.0]]
+calibrated = true
+
+[mesh]
+cell = 76.4190075121
+tolerance = 1.52838015024
+fill_holes = 1.52838015024
+
+[sweep]
+band = [1000000000.0, 150000000000.0]
+points = 299
+tol = 0.001
+
+[gf]
+store = "rapidmom.gf"
+tol = 0.0001
+
+[output]
+touchstone = "rapidmom.s2p"

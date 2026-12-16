@@ -1,0 +1,80 @@
+# Generated from case.yaml and the stack by python -m emref build.
+# The TM2 oxide shell coating is planarized to the top of the shell.
+name = "ihp_sg13g2_line880"
+
+[units]
+length = "um"
+
+[stack]
+
+[[stack.layer]]
+name = "Substrate"
+z = 0
+thickness = 180
+material = { model = "conductive", eps_r = 11.9, sigma = 2.0 }
+
+[[stack.layer]]
+name = "EPI"
+z = 180
+thickness = 3.75
+material = { model = "conductive", eps_r = 11.9, sigma = 5.0 }
+
+[[stack.layer]]
+name = "SiO2"
+z = 183.75
+thickness = 15.7303
+material = { model = "lossless", eps_r = 4.1 }
+
+[[stack.layer]]
+name = "Passive"
+z = 199.4803
+thickness = 0.4
+material = { model = "lossless", eps_r = 6.6 }
+
+[[stack.metal]]
+name = "Metal1"
+gds = [8, 0]
+z = 184.79
+thickness = 0.42
+sigma = 21640000.0
+
+[[stack.metal]]
+name = "TopMetal2"
+gds = [134, 0]
+z = 194.9803
+thickness = 3
+sigma = 30300000.0
+
+[layout]
+gds = "layout.gds"
+
+[[port]]
+name = "P1"
+kind = "between"
+plus = { metal = "TopMetal2", at = [[-440.0, -7.5], [-440.0, 7.5]] }
+minus = { metal = "Metal1", at = [[-440.0, -7.5], [-440.0, 7.5]] }
+z0 = 50.0
+
+[[port]]
+name = "P2"
+kind = "between"
+plus = { metal = "TopMetal2", at = [[440.0, -7.5], [440.0, 7.5]] }
+minus = { metal = "Metal1", at = [[440.0, -7.5], [440.0, 7.5]] }
+z0 = 50.0
+
+[mesh]
+cell = 52.6699951077
+tolerance = 0.3
+fill_holes = 0.3
+
+[sweep]
+band = [500000000.0, 110000000000.0]
+points = 220
+tol = 0.001
+
+[gf]
+store = "rapidmom.gf"
+tol = 0.0001
+
+[output]
+touchstone = "rapidmom.s2p"

@@ -9,6 +9,14 @@ Status: **reconstructed**, 5 values not stated by the source | references: none
 <td width="50%"><img src="sparams.svg" width="100%"></td>
 </tr></table>
 
+## RapidMoM
+
+Run the [project](rapidmom.toml) from the suite root.
+
+```bash
+rapidmom run cases/hatab_sma_fr4_step90/rapidmom.toml
+```
+
 ## Source
 
 - Authors: Ziad Hatab

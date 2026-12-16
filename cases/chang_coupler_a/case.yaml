@@ -1,0 +1,83 @@
+id: chang_coupler_a
+title: Dual-band branch-line coupler A with crossed lines and open stubs, 1 and 2.5 GHz
+family: coupler
+domain: pcb
+source:
+  title: Dual-Band Branch-Line Coupler Based on Crossed Lines for Arbitrary Power-Split Ratios
+  authors: [Hyungjun Chang, Taejun Lim, Kristian Chavdarov Dimitrov, Yongshik Lee]
+  url: https://www.mdpi.com/1424-8220/22/15/5527
+  doi: 10.3390/s22155527
+  citation: >-
+    Sensors 22 (2022), 5527, Figs. 1, 5a and 6a. Copyright 2022 by the authors.
+    The layout and numerical readings are adapted under https://creativecommons.org/licenses/by/4.0/.
+  license: CC-BY-4.0
+  files:
+  - path: https://mdpi-res.com/d_attachment/sensors/sensors-22-05527/article_deploy/sensors-22-05527.pdf
+    sha256: e3293b7eac3c4f54e0f97cc034c9a4335df2bf7c6d037bacc559d47adc089518
+stack: stack.yaml
+layout:
+  file: layout.gds
+  provenance: reconstructed
+ports:
+- name: P1
+  kind: line
+  layer: TOP
+  reference: bottom_boundary
+  segment: &p1 [[-51005, 24305], [-51005, 26615]]
+  z0_ohm: 50
+- name: P2
+  kind: line
+  layer: TOP
+  reference: bottom_boundary
+  segment: &p2 [[51005, 24305], [51005, 26615]]
+  z0_ohm: 50
+- name: P3
+  kind: line
+  layer: TOP
+  reference: bottom_boundary
+  segment: &p3 [[51005, -26615], [51005, -24305]]
+  z0_ohm: 50
+- name: P4
+  kind: line
+  layer: TOP
+  reference: bottom_boundary
+  segment: &p4 [[-51005, -26615], [-51005, -24305]]
+  z0_ohm: 50
+reference_ports:
+- {name: P1, kind: vertical, from: bottom_boundary, to: TOP, segment: *p1, z0_ohm: 50}
+- {name: P2, kind: vertical, from: bottom_boundary, to: TOP, segment: *p2, z0_ohm: 50}
+- {name: P3, kind: vertical, from: bottom_boundary, to: TOP, segment: *p3, z0_ohm: 50}
+- {name: P4, kind: vertical, from: bottom_boundary, to: TOP, segment: *p4, z0_ohm: 50}
+measurements:
+- label: lower
+  file: measured/lower.csv
+  quantity: magnitude_db
+  reference_plane: The model starts at the four feed ends. The measurement planes are unknown.
+  calibration: The authors calibrated a Rohde & Schwarz ZNB8 with a ZV-Z135 kit.
+  notes: >-
+    The importer reads the four solid vector traces in Fig. 6a every 5 MHz between 0.8
+    and 1.2 GHz. The CSV rounds the magnitudes to 0.01 dB. The authors give no uncertainty.
+- label: upper
+  file: measured/upper.csv
+  quantity: magnitude_db
+  reference_plane: The model starts at the four feed ends. The measurement planes are unknown.
+  calibration: The authors calibrated a Rohde & Schwarz ZNB8 with a ZV-Z135 kit.
+  notes: >-
+    The importer reads the same four traces every 5 MHz from 2.31 to 2.7 GHz. The first
+    10 MHz of the upper window in Fig. 7a include values below the -30 dB plot limit.
+    The CSV rounds the magnitudes to 0.01 dB. The authors give no uncertainty.
+band:
+  f_min_hz: 800000000
+  f_max_hz: 2700000000
+notes: >-
+  Figure 1 numbers the ports clockwise from the upper left. The central lines meet
+  electrically. The reconstruction mirrors one quadrant of Fig. 5a. It takes 50.92 mm
+  as the feed pitch and 19.94 mm as the feed length outside the side branch. The
+  27.37 mm gap and the 4.47 mm cross width place the inner side edge at 29.605 mm
+  from the centre. The stepped dimensions give 6.21 + 10.19 + 13.19 = 29.59 mm.
+  The reconstruction uses the former. Scaling the unlabelled central shoulder by
+  the feed pitch gives a rise of about 1.8 mm (15 pixels over a 430 pixel pitch).
+  The remaining rise is one feed width. The model omits the corner holes and connectors.
+open_questions:
+- The central step heights, stub bends and feed endpoints need confirmation from the artwork.
+- The copper thickness, surface finish and measurement planes are unknown.

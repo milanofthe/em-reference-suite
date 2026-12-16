@@ -1,0 +1,40 @@
+name: altieri_ro4350
+title: RO4350 microstrip, 1.524 mm
+source:
+  authors: [Andres Altieri]
+  url: https://arxiv.org/abs/2106.13737
+  license: LicenseRef-arXiv-nonexclusive-distrib-1.0
+boundaries:
+  bottom: pec
+  top: open
+lateral: infinite
+dielectrics:
+- name: RO4350
+  thickness_um: 1524
+  er: 3.48
+  tand: 0.0037
+  f_ref_hz: 10000000000
+  model: djordjevic_sarkar
+  f_low_hz: 1000
+  f_high_hz: 1000000000000
+  provenance:
+    default: published
+    tand: datasheet
+    f_ref_hz: datasheet
+    model: assumed
+    f_low_hz: assumed
+    f_high_hz: assumed
+conductors:
+- name: TOP
+  kind: metal
+  gds: [1, 0]
+  z_um: [1524, 1541.5]
+  sigma_s_per_m: 58000000
+  provenance: assumed
+notes: >-
+  The relaxation band uses the RapidMoM defaults of 1 kHz and 1 THz.
+  Section III-C (p. 10) specifies RO4350, its permittivity and its thickness. The RapidMoM
+  example uses the RO4350B loss tangent at 10 GHz from
+  https://www.rogerscorp.com/advanced-electronics-solutions/ro4000-series-laminates/ro4350b-laminates
+  and assumes a PEC ground and 17.5 um of copper. The paper's FDTD simulation used the
+  two-pole Debye fit in Eq. (11).

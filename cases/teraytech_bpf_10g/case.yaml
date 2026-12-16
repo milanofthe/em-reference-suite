@@ -83,3 +83,5 @@ open_questions:
 - Actual loss tangent of the RO4350B-class laminate and the true layer thicknesses of the hybrid stack.
 notes: Ports are placed where the signal trace meets the board edge, as edge ports to the ground plane
   under the laminate. The ground pads beside the trace at both edges are the launch pads of the connectors.
+  RapidMoM stable-2026-12-16 reports a 2.75 mm edge in the ground pour at 9.005 GHz despite
+  the 0.58 mm nominal cell. Check the mesh before using the high-frequency response.

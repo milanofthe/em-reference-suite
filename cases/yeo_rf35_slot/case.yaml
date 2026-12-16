@@ -1,0 +1,67 @@
+id: yeo_rf35_slot
+title: Rectangular slot-loaded patch, 2.5 GHz, RF-35
+family: antenna
+domain: pcb
+source:
+  authors:
+  - Junho Yeo
+  - Jong-Ig Lee
+  url: https://www.mdpi.com/1424-8220/19/21/4660
+  doi: 10.3390/s19214660
+  license: CC-BY-4.0
+  citation: Sensors 19 (2019), 4660. Copyright 2019 by the authors. The layouts and data are adapted
+    under https://creativecommons.org/licenses/by/4.0/.
+  title: Meander-Line Slot-Loaded High-Sensitivity Microstrip Patch Sensor Antenna for Relative Permittivity
+    Measurement
+  files:
+  - path: https://mdpi-res.com/d_attachment/sensors/sensors-19-04660/article_deploy/sensors-19-04660.pdf
+    sha256: 26900848ffa04a0e38fe0198e081bf38dcb20ab09935b83e2b10d34a684374c0
+  - path: https://mdpi-res.com/sensors/sensors-19-04660/article_deploy/html/images/sensors-19-04660-g011.png
+    sha256: bc03fbb55a3c2462c1dcf8b1b78c7124539fa06b76e47308d69e0bc08d0d14ad
+stack: yeo_rf35
+layout:
+  file: layout.gds
+  provenance: reconstructed
+  outline_layer:
+  - 100
+  - 0
+ports:
+- name: P1
+  kind: edge
+  layer: TOP
+  reference: bottom_boundary
+  segment:
+  - - -830
+    - 0
+  - - 830
+    - 0
+  z0_ohm: 50
+reference_ports:
+- name: P1
+  kind: vertical
+  from: bottom_boundary
+  to: TOP
+  segment:
+  - - -830
+    - 0
+  - - 830
+    - 0
+  z0_ohm: 50
+measurements:
+- label: unloaded
+  file: measured/unloaded.csv
+  quantity: magnitude_db
+  reference_plane: Figure 7 shows a coaxial launch. The authors do not state the reference plane. The
+    model starts at the board edge.
+  calibration: The authors do not report the calibration or de-embedding.
+  instrument: Agilent N5230A
+  notes: The CSV samples the unloaded black trace in Figure 11b near the first resonance. The importer
+    maps manually selected stroke centers to the linear axes of the publisher PNG. Five pixels (half
+    a stroke plus axis placement) correspond to about 3.4 MHz and 0.11 dB on the respective axes. These
+    are reading uncertainties. The paper gives no VNA uncertainty or phase. Section 4 reports the measured
+    resonance at 2509 MHz.
+band:
+  f_min_hz: 2445800000
+  f_max_hz: 2575600000
+notes: The copper follows Section 2 and Figure 1b. The inset width denotes the clearance on each side
+  of the feed. The connector is omitted.

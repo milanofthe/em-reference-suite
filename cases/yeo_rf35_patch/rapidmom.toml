@@ -1,0 +1,91 @@
+# Generated from case.yaml and the stack by python -m emref build.
+# The planar ground is a PEC. The stack specifies finite conductivity.
+# The dielectric layers extend beyond the board outline. Any PEC boundary is infinite.
+# The loss tangent of RF-35 is specified without a frequency. The dispersion model uses the band centre (2.5342e+09 Hz).
+name = "yeo_rf35_patch"
+
+[units]
+length = "um"
+
+[stack]
+
+[[stack.layer]]
+name = "ground"
+z = 0
+material = { model = "pec" }
+
+[[stack.layer]]
+name = "RF-35"
+z = 0
+thickness = 760
+material = { model = "djordjevic_sarkar", eps_r = 3.5, tan_d = 0.0018, freq = 2534200000.0 }
+
+[[stack.metal]]
+name = "TOP"
+gds = [1, 0]
+z = 760
+thickness = 35
+sigma = 58000000.0
+
+[layout]
+gds = "layout.gds"
+
+[[port]]
+name = "P1"
+kind = "grounded"
+metal = "TOP"
+at = [[-830.0, 0.0], [830.0, 0.0]]
+z0 = 50.0
+
+[mesh]
+cell = 4107.12927305
+tolerance = 33.2
+fill_holes = 33.2
+
+[sweep]
+frequencies = [
+    2467300000,
+    2476400000,
+    2482500000,
+    2488600000,
+    2497700000,
+    2503500000,
+    2506500000,
+    2510800000,
+    2514100000,
+    2516600000,
+    2519300000,
+    2520800000,
+    2523300000,
+    2523900000,
+    2525700000,
+    2526300000,
+    2526900000,
+    2527800000,
+    2529900000,
+    2530500000,
+    2532400000,
+    2533300000,
+    2534800000,
+    2535700000,
+    2538100000,
+    2539700000,
+    2543300000,
+    2544800000,
+    2547000000,
+    2551500000,
+    2554600000,
+    2558500000,
+    2567600000,
+    2576700000,
+    2591900000,
+    2601100000,
+]
+tol = 0.001
+
+[gf]
+store = "rapidmom.gf"
+tol = 0.0001
+
+[output]
+touchstone = "rapidmom.s1p"

@@ -9,6 +9,14 @@ Status: **incomplete**, 1 open questions | references: palace
 <td width="50%"><img src="sparams.svg" width="100%"></td>
 </tr></table>
 
+## RapidMoM
+
+Run the [project](rapidmom.toml) from the suite root.
+
+```bash
+rapidmom run cases/ihp_sg13g2_line880/rapidmom.toml
+```
+
 ## Source
 
 - Authors: IHP

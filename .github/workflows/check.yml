@@ -22,3 +22,4 @@ jobs:
           cache: pip
       - run: pip install -c constraints.txt -e .
       - run: python -m emref check
+      - run: python -m unittest discover -s tests
