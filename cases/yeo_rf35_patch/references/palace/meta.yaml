@@ -1,0 +1,84 @@
+solver: palace
+version: v0.19.0
+date: '2026-12-16'
+ports: reference_ports
+model:
+  conductors: volumes with bulk conductivity, meshed inside
+  boundaries:
+    open: absorbing, order 1
+    conductor: Conductivity boundary (half space)
+    pec: PEC
+  box_um:
+    x:
+    - -100000.0
+    - 100000.0
+    y:
+    - -60000.0
+    - 140000.0
+    z:
+    - 0.0
+    - 120795.0
+  box_rule:
+    D: max(structure height, smaller lateral structure extent)
+    margin_D: 0.75
+    air_D: 1.5
+  mesh:
+    tets: 100419
+    generator: gmsh HXT, single-threaded
+    rule:
+      across: 4
+      growth: 0.5
+      per_wavelength: 10
+      size_class: 1.4142
+    edge_size_um:
+      TOP:
+      - 190.0
+      - 190.0
+  ports: lumped, R = z0, every port excited in turn
+  sweep:
+    adaptive_tol: 0.001
+    adaptive_max_samples: 40
+    points: 201
+  linear:
+    Type: MUMPS
+    KSPType: GMRES
+    Tol: 1.0e-08
+    MaxIts: 1000
+    ComplexCoarseSolve: true
+    EstimatorTol: 0.001
+  dielectrics: er, loss tangent and bulk conductivity, constant over frequency
+  not_modelled: []
+  level_tets:
+  - 100419
+  - 100419
+  level_runtime_s:
+  - 52.9
+  - 300.4
+  level_memory_gb:
+  - 6.5
+  - 12.6
+  level_cores:
+  - 24
+  - 24
+  box_check_cores: 20
+levels:
+- label: element order 2
+  unknowns: 658464
+- label: element order 3
+  unknowns: 1904229
+  max_ds_to_previous: 0.11230939607845085
+converged_bound: 0.02
+runtime_s: 300.4
+memory_peak_gb: 12.6
+machine:
+  cpu: AMD Ryzen Threadripper 9980X 64-Cores
+  cores: 24
+box_series:
+- label: base box, order 2
+  unknowns: 658464
+- label: double margin and air, order 2
+  unknowns: 1003364
+  max_ds_to_previous: 0.00820015986679914
+notes: The order 4 adaptive sweep was stopped after nine greedy iterations. Its last
+  five error estimates exceeded the 0.001 tolerance. The Touchstone file contains
+  order 3.

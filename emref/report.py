@@ -43,7 +43,8 @@ def _prov(entry: dict) -> str:
 
 def status_line(case: Case) -> str:
     label, reasons = case.status()
-    refs = ", ".join(r.solver for r in case.references()) or "none"
+    refs = ", ".join(r.solver if converged(r.meta) else f"{r.solver} (not converged)"
+                     for r in case.references()) or "none"
     if label == "complete":
         return f"**complete** | references: {refs}"
     noun = "open questions" if label == "incomplete" else "values not stated by the source"
@@ -88,8 +89,8 @@ def _references(case: Case) -> list[str]:
     if not refs:
         return []
     lines = ["", "## References", "",
-             f"Lumped ports: {case.reference_ports_key.replace('_', ' ')}. Converged: max |dS| "
-             "between the last two refinement levels below the bound.", "",
+             f"The solvers use the lumped ports in `{case.reference_ports_key}`. "
+             "The last refinement step and any box check must meet the bound.", "",
              f"| solver | version | last level | {DS} to previous | bound | converged |",
              "|---|---|---|---|---|---|"]
     for r in refs:
@@ -97,6 +98,15 @@ def _references(case: Case) -> list[str]:
         lines.append(f"| {r.solver} | {r.meta['version']} | {_size(last)} | "
                      f"{last['max_ds_to_previous']:.4f} | {r.meta['converged_bound']:g} | "
                      f"{'yes' if converged(r.meta) else 'no'} |")
+    for r in refs:
+        if "box_series" in r.meta:
+            ds = r.meta["box_series"][-1]["max_ds_to_previous"]
+            lines += ["", f"The {r.solver} box check gives max |dS| = {ds:.4f}. "
+                      f"[Refinement data](references/{r.solver}/meta.yaml)"]
+    if any(r.solver == "palace" for r in refs):
+        lines += ["", "To compare the same port segments and frequency grid in RapidMoM, run", "",
+                  "```bash", f"python -m emref rapidmom {case.id}",
+                  f"rapidmom run build/{case.id}/rapidmom.toml", "```"]
     if len(refs) > 1:
         lines += ["", f"| solvers | {DS} | common band [GHz] |", "|---|---|---|"]
         nets = [(r.solver, r.network()) for r in refs]

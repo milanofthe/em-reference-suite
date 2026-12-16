@@ -2,7 +2,7 @@
 
 pcb | filter | stack `altieri_ro4350` | 2 ports | 3-4.44 GHz
 
-Status: **incomplete**, 2 open questions | references: none
+Status: **incomplete**, 2 open questions | references: palace (not converged)
 
 <table><tr>
 <td width="50%"><img src="layout.svg" width="100%"></td>
@@ -61,6 +61,23 @@ Bottom boundary: pec, top boundary: open. z is absolute from the bottom of the l
 | TOP | metal | 1/0 | 1524 - 1541.5 | 5.8e+07 | assumed |
 
 The relaxation band uses the RapidMoM defaults of 1 kHz and 1 THz. Section III-C (p. 10) specifies RO4350, its permittivity and its thickness. The RapidMoM example uses the RO4350B loss tangent at 10 GHz from https://www.rogerscorp.com/advanced-electronics-solutions/ro4000-series-laminates/ro4350b-laminates and assumes a PEC ground and 17.5 um of copper. The paper's FDTD simulation used the two-pole Debye fit in Eq. (11).
+
+## References
+
+The solvers use the lumped ports in `reference_ports`. The last refinement step and any box check must meet the bound.
+
+| solver | version | last level | max \|dS\| to previous | bound | converged |
+|---|---|---|---|---|---|
+| palace | v0.19.0 | 1086432 unknowns | 0.3702 | 0.02 | no |
+
+The palace box check gives max |dS| = 0.0467. [Refinement data](references/palace/meta.yaml)
+
+To compare the same port segments and frequency grid in RapidMoM, run
+
+```bash
+python -m emref rapidmom altieri_hairpin_bpf
+rapidmom run build/altieri_hairpin_bpf/rapidmom.toml
+```
 
 ## Notes
 

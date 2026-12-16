@@ -72,11 +72,18 @@ SUBGND is not a process layer. It is the ideal local ground the de-embedded meas
 
 ## References
 
-Lumped ports: ports. Converged: max |dS| between the last two refinement levels below the bound.
+The solvers use the lumped ports in `ports`. The last refinement step and any box check must meet the bound.
 
 | solver | version | last level | max \|dS\| to previous | bound | converged |
 |---|---|---|---|---|---|
 | palace | v0.19.0 | 1718208 unknowns | 0.0151 | 0.02 | yes |
+
+To compare the same port segments and frequency grid in RapidMoM, run
+
+```bash
+python -m emref rapidmom ihp_sg13g2_line880
+rapidmom run build/ihp_sg13g2_line880/rapidmom.toml
+```
 
 ## Notes
 

@@ -1,9 +1,10 @@
-"""python -m emref {validate,build,check,list,model,reference}
+"""python -m emref {validate,build,check,list,model,reference,rapidmom}
 
 build  writes every generated file (figures, projects, case READMEs, the gallery).
 check  validates and rebuilds in memory; fails when a committed file is stale.
 model  prints the solver-neutral 3D model of a case (emref.model3d).
 reference  computes a case's 3D reference with a solver driver (emref.solvers).
+rapidmom  exports a project with the Palace ports and frequency grid in build/<id>.
 """
 from __future__ import annotations
 
@@ -142,7 +143,22 @@ def cmd_model(args) -> int:
 
 def cmd_reference(args) -> int:
     from .solvers import palace
-    palace.reference(load_case(args.id), args.cores, args.out)
+    palace.reference(load_case(args.id), args.cores, args.out, check_box=args.check_box,
+                     box_scale=args.box_scale, refine_edges=args.refine_edges)
+    return 0
+
+
+def cmd_rapidmom(args) -> int:
+    case = load_case(args.id)
+    path = ROOT / "build" / case.id / rapidmom.PROJECT
+    try:
+        project = rapidmom.project(case, reference_ports=True, directory=path.parent)
+    except ValueError as e:
+        print(e, file=sys.stderr)
+        return 1
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(project.encode())
+    print(path)
     return 0
 
 
@@ -162,7 +178,16 @@ def main(argv: list[str] | None = None) -> int:
     sp.add_argument("solver", choices=["palace"])
     sp.add_argument("--cores", type=int, required=True)
     sp.add_argument("--out", type=Path)
+    sp.add_argument("--check-box", action="store_true",
+                    help="Repeat the first order with twice the lateral margin and air height.")
+    sp.add_argument("--box-scale", type=float, default=1,
+                    help="Scale the lateral margin and air height together.")
+    sp.add_argument("--refine-edges", action="store_true",
+                    help="Halve the edge size at order 3 instead of increasing the order to 4.")
     sp.set_defaults(fn=cmd_reference)
+    sp = sub.add_parser("rapidmom", help="Export a RapidMoM project with the Palace ports and sweep.")
+    sp.add_argument("id")
+    sp.set_defaults(fn=cmd_rapidmom)
     args = ap.parse_args(argv)
     return args.fn(args)
 

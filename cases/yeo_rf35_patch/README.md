@@ -2,7 +2,7 @@
 
 pcb | antenna | stack `yeo_rf35` | 1 port | 2.4673-2.6011 GHz
 
-Status: **reconstructed**, 5 values not stated by the source | references: none
+Status: **reconstructed**, 5 values not stated by the source | references: palace (not converged)
 
 <table><tr>
 <td width="50%"><img src="layout.svg" width="100%"></td>
@@ -60,6 +60,23 @@ Bottom boundary: conductor, sigma 5.8e+07 S/m, top boundary: open. z is absolute
 | TOP | metal | 1/0 | 760 - 795 | 5.8e+07 | assumed |
 
 The paper gives the nominal laminate properties. The model assumes smooth copper with a 35 um top foil and bulk conductivity on both faces. The board measures 80 mm on each side. The unloaded measurements have air above the patch.
+
+## References
+
+The solvers use the lumped ports in `reference_ports`. The last refinement step and any box check must meet the bound.
+
+| solver | version | last level | max \|dS\| to previous | bound | converged |
+|---|---|---|---|---|---|
+| palace | v0.19.0 | 1904229 unknowns | 0.1123 | 0.02 | no |
+
+The palace box check gives max |dS| = 0.0082. [Refinement data](references/palace/meta.yaml)
+
+To compare the same port segments and frequency grid in RapidMoM, run
+
+```bash
+python -m emref rapidmom yeo_rf35_patch
+rapidmom run build/yeo_rf35_patch/rapidmom.toml
+```
 
 ## Notes
 

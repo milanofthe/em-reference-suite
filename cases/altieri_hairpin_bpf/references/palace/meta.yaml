@@ -1,0 +1,82 @@
+solver: palace
+version: v0.19.0
+date: '2026-12-16'
+ports: reference_ports
+model:
+  conductors: volumes with bulk conductivity, meshed inside
+  boundaries:
+    open: absorbing, order 1
+    conductor: Conductivity boundary (half space)
+    pec: PEC
+  box_um:
+    x:
+    - -8857.5
+    - 54857.5
+    y:
+    - -18627.5
+    - 10897.5
+    z:
+    - 0.0
+    - 19256.5
+  box_rule:
+    D: max(structure height, smaller lateral structure extent)
+    margin_D: 0.75
+    air_D: 1.5
+  mesh:
+    tets: 57949
+    generator: gmsh HXT, single-threaded
+    rule:
+      across: 4
+      growth: 0.5
+      per_wavelength: 10
+      size_class: 1.4142
+    edge_size_um:
+      TOP:
+      - 275.0
+      - 381.0
+  ports: lumped, R = z0, every port excited in turn
+  sweep:
+    adaptive_tol: 0.001
+    adaptive_max_samples: 40
+    points: 201
+  linear:
+    Type: MUMPS
+    KSPType: GMRES
+    Tol: 1.0e-08
+    MaxIts: 1000
+    ComplexCoarseSolve: true
+    EstimatorTol: 0.001
+  dielectrics: er, loss tangent and bulk conductivity, constant over frequency
+  not_modelled:
+  - 'RO4350: dispersion'
+  level_tets:
+  - 57949
+  - 57949
+  level_runtime_s:
+  - 185.0
+  - 677.7
+  level_memory_gb:
+  - 3.8
+  - 7.4
+  level_cores:
+  - 16
+  - 16
+  box_check_cores: 12
+levels:
+- label: element order 2
+  unknowns: 374134
+- label: element order 3
+  unknowns: 1086432
+  max_ds_to_previous: 0.370191731706914
+converged_bound: 0.02
+runtime_s: 677.7
+memory_peak_gb: 7.4
+machine:
+  cpu: AMD Ryzen Threadripper 9980X 64-Cores
+  cores: 16
+box_series:
+- label: base box, order 2
+  unknowns: 374134
+- label: double margin and air, order 2
+  unknowns: 396536
+  max_ds_to_previous: 0.04666801837859813

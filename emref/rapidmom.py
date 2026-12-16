@@ -1,8 +1,10 @@
-"""Generate a standalone RapidMoM project next to the normative GDS."""
+"""Generate a standalone RapidMoM project for the measurements or a Palace comparison."""
 from __future__ import annotations
 
 import json
 import math
+import os
+from pathlib import Path
 
 import numpy as np
 from scipy.constants import c
@@ -73,8 +75,12 @@ def _ports(ports: list[Port], notes: list[str]) -> tuple[list[str], int]:
     return lines, len(ports)
 
 
-def _sweep(case: Case) -> list[str]:
+def _sweep(case: Case, reference_ports: bool) -> list[str]:
     lo, hi = case.band
+    if reference_ports:
+        # Both solvers can run independently, before the reference is available.
+        from .solvers.palace import FREQ_POINTS
+        return [f"band = [{lo}, {hi}]", f"points = {FREQ_POINTS}"]
     grids = [m.frequencies() for m in case.measurements()]
     if not grids:
         grids = [case.references()[0].network().f]
@@ -87,7 +93,10 @@ def _sweep(case: Case) -> list[str]:
     return ["frequencies = [", *[f"    {f:.15g}," for f in freqs], "]"]
 
 
-def project(case: Case) -> str:
+def project(case: Case, *, reference_ports: bool = False, directory: Path | None = None) -> str:
+    terminals = case.reference_ports() if reference_ports else case.ports()
+    if reference_ports and any(p.kind != "vertical" for p in terminals):
+        raise ValueError(f"{case.id} needs vertical reference_ports for a Palace comparison")
     stack = case.stack
     layers, unknown = case.geometry()
     if unknown:
@@ -128,20 +137,22 @@ def project(case: Case) -> str:
         if metal["kind"] == "via":
             lines.append('model = "none/faces"')
     layout = case.raw["layout"]
-    lines += ["", "[layout]", f"gds = {json.dumps(layout['file'])}"]
+    gds = layout["file"] if directory is None else Path(os.path.relpath(case.gds_path, directory)).as_posix()
+    lines += ["", "[layout]", f"gds = {json.dumps(gds)}"]
     if "cell" in layout:
         lines.append(f"cell = {json.dumps(layout['cell'])}")
-    ports, count = _ports(case.ports(), notes)
+    ports, count = _ports(terminals, notes)
     er = max(d["er"] for d in stack.dielectrics)
     cell = c * 1e6 / (CELLS_PER_WAVELENGTH * case.band[1] * math.sqrt(er))
     # Limit the mesher's reading length to the terminal width even on
     # electrically short structures. Keep holes larger than the same outline tolerance.
-    width = min(math.dist(*p.segment) for p in case.ports())
+    width = min(math.dist(*p.segment) for p in terminals)
     tolerance = min(cell, width) * TOLERANCE_CELL_SHARE
     lines += ports + ["", "[mesh]", f"cell = {cell:.12g}", f"tolerance = {tolerance:.12g}",
-                      f"fill_holes = {tolerance:.12g}", "", "[sweep]", *_sweep(case),
+                      f"fill_holes = {tolerance:.12g}", "", "[sweep]", *_sweep(case, reference_ports),
                       f"tol = {SWEEP_TOL}", "", "[gf]", 'store = "rapidmom.gf"', f"tol = {TABLE_TOL}",
                       "", "[output]", f'touchstone = "rapidmom.s{count}p"', ""]
-    header = ["# Generated from case.yaml and the stack by python -m emref build.",
+    command = f"rapidmom {case.id}" if reference_ports else "build"
+    header = [f"# Generated from case.yaml and the stack by python -m emref {command}.",
               *("# " + note for note in notes)]
     return "\n".join(header + lines)

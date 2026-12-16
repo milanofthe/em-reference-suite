@@ -225,7 +225,7 @@ class Case:
                 for m in self.raw.get("measurements", [])]
 
     def references(self) -> list[Reference]:
-        """One converged 3D solver solution per directory references/<solver>/."""
+        """One 3D solution with its convergence record per references/<solver>/ directory."""
         out = []
         for meta_path in sorted((self.directory / REFERENCE_DIR).glob("*/meta.yaml")):
             meta = yaml.safe_load(meta_path.read_text(encoding="utf-8"))
