@@ -4,3 +4,5 @@ __pycache__/
 build/
 .pytest_cache/
 cases/*/references/*/p[0-9]/
+cases/*/rapidmom.gf*
+cases/*/rapidmom.s*p

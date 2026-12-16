@@ -1,0 +1,37 @@
+name: weng_ro4003c
+title: RO4003C microstrip, 0.813 mm
+source:
+  authors: [Wei-Chung Weng]
+  url: https://doi.org/10.1109/ACCESS.2022.3213067
+  license: CC-BY-4.0
+boundaries:
+  bottom: pec
+  top: open
+lateral: infinite
+dielectrics:
+- name: RO4003C
+  thickness_um: 813
+  er: 3.55
+  tand: 0.0021
+  f_ref_hz: 2500000000
+  model: djordjevic_sarkar
+  f_low_hz: 1000
+  f_high_hz: 1000000000000
+  provenance:
+    default: published
+    f_ref_hz: datasheet
+    model: assumed
+    f_low_hz: assumed
+    f_high_hz: assumed
+conductors:
+- name: TOP
+  kind: metal
+  gds: [1, 0]
+  z_um: [813, 830.5]
+  sigma_s_per_m: 58000000
+  provenance: assumed
+notes: >-
+  The relaxation band uses the RapidMoM defaults of 1 kHz and 1 THz.
+  Weng specifies the substrate thickness, permittivity and loss tangent on p. 107244.
+  The RapidMoM example uses the Rogers RO4003C data sheet frequency for this loss
+  tangent and assumes a PEC ground and 17.5 um of copper.

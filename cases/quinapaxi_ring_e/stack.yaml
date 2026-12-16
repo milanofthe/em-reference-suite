@@ -1,0 +1,48 @@
+name: quinapaxi_ring_e
+title: FR4 with fitted dielectric parameters for ring E
+source:
+  title: Dielectric Characterization of PCB Laminate Materials Using Improved Capacitive Coupled Ring
+    Resonators
+  authors:
+  - Evelyn Quinapaxi Cabrera
+  - Aldrin Reyes Narvaez
+  - Hernan Barba Molina
+  url: https://mdpi-res.com/d_attachment/engproc/engproc-47-00011/article_deploy/engproc-47-00011.pdf
+  doi: 10.3390/engproc2023047011
+  citation: Eng. Proc. 47(1), 11 (2023). Copyright 2023 by the authors. The layouts and data are adapted
+    under https://creativecommons.org/licenses/by/4.0/.
+  license: CC-BY-4.0
+  files:
+  - path: engproc-47-00011.pdf
+    sha256: 209d63fd16b75b75658323bf09a0ae0d5c5a167ad258d40d331c24cea82422e6
+boundaries:
+  bottom:
+    sigma_s_per_m: 58000000.0
+    provenance: assumed
+  top: open
+lateral: infinite
+dielectrics:
+- name: FR4
+  thickness_um: 1500
+  er: 4.414
+  tand: 0.0208
+  model: constant
+  provenance:
+    default: fitted
+    thickness_um: reconstructed
+conductors:
+- name: TOP
+  kind: metal
+  gds:
+  - 1
+  - 0
+  z_um:
+  - 1500
+  - 1517
+  sigma_s_per_m: 58000000.0
+  provenance:
+    default: reconstructed
+    sigma_s_per_m: assumed
+notes: Section 3 specifies the core and copper thicknesses. Table 1 gives the authors' CST fit to this
+  same measurement, so the dielectric properties are not independent of the reference. The model assumes
+  smooth bare copper over an infinite ground plane.

@@ -87,7 +87,25 @@ def check_measurement(case: Case) -> tuple[list[str], list[str]]:
         if not m.path.exists():
             errors.append(f"measurement {m.label}: {m.path.name} missing")
             continue
-        e, w = check_network(f"measurement {m.label}", m.network(), len(case.ports()), case.band)
+        if m.magnitude_only:
+            try:
+                freq, values = m.magnitudes()
+            except ValueError as exc:
+                errors.append(f"{m.label}: {exc}")
+                continue
+            for key in values:
+                if max(map(int, key[1:])) > len(case.ports()):
+                    errors.append(f"{m.label}: {key} has no matching ports")
+            lo, hi = case.band
+            if np.count_nonzero((freq >= lo) & (freq <= hi)) < 2:
+                errors.append(f"{m.label}: fewer than two in-band samples")
+            continue
+        count = len(case.ports())
+        if key := m.meta.get("parameter"):
+            if max(map(int, key[1:])) > count:
+                errors.append(f"{m.label}: {key} has no matching ports")
+            count = 1
+        e, w = check_network(f"measurement {m.label}", m.network(), count, case.band)
         errors += e
         warnings += w
     return errors, warnings

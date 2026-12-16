@@ -1,0 +1,47 @@
+id: antmicro_si_meander
+title: Antmicro 50 x 100 mm signal integrity board, open tight meander at J22
+family: line
+domain: pcb
+source:
+  authors: [Antmicro]
+  title: Signal Integrity Test Board and gerber2ems meander_tight
+  url: https://github.com/antmicro/gerber2ems/tree/61136c9299acc6f844f48b40b02c4dbb6ff01b14/examples/meander_tight
+  license: Apache-2.0
+  citation: Copyright (c) 2023 Antmicro. The importer converts KiCad copper to GDS and the VNA CSV to Touchstone.
+  files:
+  - path: https://raw.githubusercontent.com/antmicro/signal-integrity-test-board/de0b5922c372481bb146cbd1d0a9f3b7e97c124a/si-simulation-test-board.kicad_pcb
+    sha256: ad22910fb65d87b9506a860a2fc9a6ad8ddb0af7743be3a9df40e4edd2c2a318
+  - path: https://raw.githubusercontent.com/antmicro/gerber2ems/61136c9299acc6f844f48b40b02c4dbb6ff01b14/examples/meander_tight/vna.csv
+    sha256: ee376c7eb19340d8b344fbb6f9e1b5a36cf7c818f61011c3740bd605d381c8fc
+  - path: https://raw.githubusercontent.com/antmicro/gerber2ems/61136c9299acc6f844f48b40b02c4dbb6ff01b14/examples/meander_tight/fab/si-simulation-test-board-F_Cu.gbr
+    sha256: 2b05004442decf6d27cbdacd5a8d68fd706c9642fcf79c8b43cc85de9a9a219c
+stack: stack.yaml
+layout:
+  file: layout.gds
+  provenance: converted
+  outline_layer: [100, 0]
+ports:
+- name: J22
+  kind: vertical
+  from: IN2
+  to: TOP
+  segment: [[28912.5, 97775], [31202.5, 97775]]
+  z0_ohm: 50
+measurements:
+- label: tight
+  file: measured/j22.s1p
+  quantity: sparams
+  reference_plane: The SMA launch is in the measurement. The model drives the middle of the J22 pad above IN2 through the IN1 cutout.
+  calibration: Antmicro does not document the calibration or the reference plane.
+  instrument: VNA, model unspecified
+  notes: The CSV supplies complex S11 and impedance at 1000 frequencies. The measured magnitude reaches 1.0858 at 5703.904 MHz. The importer preserves all samples.
+band:
+  f_min_hz: 200000000
+  f_max_hz: 6000000000
+notes: >-
+  The complete revision 1.0.1 board retains the other RF paths and 22 SMA footprints.
+  J22 feeds an open 185 um wide meander. The gerber2ems slice identifies J22 and
+  has the same meander pattern translated by -60 um in x and -250 um in KiCad y.
+  The measured board revision is uncertain. The model omits connectors and discrete
+  components, including the calibration load. No external loads are applied to the
+  other pads. Only J22 has a measurement in this case.

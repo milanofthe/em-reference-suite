@@ -7,9 +7,11 @@ nothing in the file is dropped silently.
 """
 from __future__ import annotations
 
+import csv
 import datetime as _dt
 import hashlib
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -69,9 +71,32 @@ class Measurement:
     path: Path
     meta: dict
 
+    @property
+    def magnitude_only(self) -> bool:
+        return self.meta["quantity"] == "magnitude_db"
+
     def network(self):
+        if self.magnitude_only:
+            raise ValueError(f"{self.label} contains no phase or complex network")
         import skrf
         return skrf.Network(str(self.path))
+
+    def magnitudes(self) -> tuple[np.ndarray, dict[str, np.ndarray]]:
+        with self.path.open(encoding="utf-8", newline="") as stream:
+            reader = csv.reader(stream)
+            header = next(reader, [])
+            if (len(header) < 2 or header[0] != "frequency_hz" or len(set(header)) != len(header)
+                    or any(not re.fullmatch(r"s[1-9][1-9]_db", k) for k in header[1:])):
+                raise ValueError("expected frequency_hz and unique sIJ_db columns")
+            data = np.asarray(list(reader), dtype=float)
+        if data.ndim != 2 or data.shape[1] != len(header) or len(data) < 2:
+            raise ValueError("expected at least two rows with all columns present")
+        if not np.isfinite(data).all() or data[0, 0] < 0 or np.any(np.diff(data[:, 0]) <= 0):
+            raise ValueError("expected finite values and increasing nonnegative frequencies")
+        return data[:, 0], {k[:3].upper(): data[:, j] for j, k in enumerate(header[1:], 1)}
+
+    def frequencies(self) -> np.ndarray:
+        return self.magnitudes()[0] if self.magnitude_only else self.network().f
 
 
 @dataclass(frozen=True)
@@ -150,7 +175,8 @@ class Case:
         data, never stated, so the label cannot drift from the content."""
         if self.open_questions:
             return "incomplete", list(self.open_questions)
-        reasons = []
+        reasons = [f"{m.label} digitized from a published magnitude plot"
+                   for m in self.measurements() if m.magnitude_only]
         if self.raw["layout"]["provenance"] == "reconstructed":
             reasons.append("layout reconstructed from dimensions or drawings")
         stack = self.stack

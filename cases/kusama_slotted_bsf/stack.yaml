@@ -1,0 +1,39 @@
+name: kusama_nz30kr
+title: Sunhayato NZ-30KR FR-4 microstrip, 1.6 mm
+source:
+  authors:
+  - Yusuke Kusama
+  - Ryota Isozaki
+  url: https://www.mdpi.com/2076-3417/9/2/248
+  license: CC-BY-4.0
+boundaries:
+  bottom:
+    sigma_s_per_m: 58000000
+    provenance: assumed
+  top: open
+lateral: infinite
+dielectrics:
+- name: FR4
+  thickness_um: 1600
+  er: 4.4
+  tand: 0.02
+  model: constant
+  provenance:
+    default: published
+    model: assumed
+  f_ref_hz: 10000000000
+conductors:
+- name: TOP
+  kind: metal
+  gds:
+  - 1
+  - 0
+  z_um:
+  - 1600
+  - 1635
+  sigma_s_per_m: 58000000
+  provenance:
+    default: published
+    sigma_s_per_m: assumed
+notes: Section 3.1 gives the substrate and foil thicknesses and dielectric properties at 10 GHz. The model
+  assumes frequency-independent properties and smooth copper over an infinite ground plane.

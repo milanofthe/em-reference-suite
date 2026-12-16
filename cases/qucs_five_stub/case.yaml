@@ -1,0 +1,68 @@
+id: qucs_five_stub
+title: Five open stubs on microstrip, Qucs-RFlayout
+family: filter
+domain: pcb
+source:
+  title: Qucs-RFlayout stub test case
+  authors: [Qucs-RFlayout contributors]
+  url: https://github.com/thomaslepoix/Qucs-RFlayout/tree/0a912dbdb9762b85be4b9566ae000b0938ef8046/test/stub
+  commit: 0a912dbdb9762b85be4b9566ae000b0938ef8046
+  license: GPL-3.0
+  files:
+  - path: test/stub/stub.sch
+    sha256: 72d89925015f1811a4ebab4f7e85ddbcea219bfbcba2c3fbfeaffe7240406283
+  - path: test/stub/stub_measure.s2p
+    sha256: e580718feefa54a15ffb2784ea6b8fbc9b70d68dae4e22d5bbf4c9b9b88abbc8
+  - path: LICENSE
+    sha256: 3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986
+stack: stack.yaml
+layout:
+  file: layout.gds
+  provenance: reconstructed
+ports:
+- name: P1
+  kind: line
+  layer: TOP
+  reference: bottom_boundary
+  segment: [[0, -1393.005], [0, 1393.005]]
+  z0_ohm: 50
+- name: P2
+  kind: line
+  layer: TOP
+  reference: bottom_boundary
+  segment: [[109173.206, -1393.005], [109173.206, 1393.005]]
+  z0_ohm: 50
+reference_ports:
+- name: P1
+  kind: vertical
+  from: bottom_boundary
+  to: TOP
+  segment: [[0, -1393.005], [0, 1393.005]]
+  z0_ohm: 50
+- name: P2
+  kind: vertical
+  from: bottom_boundary
+  to: TOP
+  segment: [[109173.206, -1393.005], [109173.206, 1393.005]]
+  z0_ohm: 50
+measurements:
+- label: zvre
+  file: measured/stub_measure.s2p
+  quantity: sparams
+  source_file: test/stub/stub_measure.s2p
+  reference_plane: The source does not specify the planes. The model ends at the feed edges.
+  calibration: The source gives no calibration or de-embedding procedure.
+  instrument: Rohde & Schwarz ZVRE
+band:
+  f_min_hz: 1000000000
+  f_max_hz: 3000000000
+notes: >-
+  The layout follows the eleven MLIN sections in stub.sch and the MTEE dimensions
+  in src/microstrip/mtee.cpp. Each tee adds the width of its stub to the through
+  line. The stub starts at the edge of the wider adjacent line. The two outer
+  stubs have different widths. The measured file is the original complex
+  two-port sweep. Its largest singular value is 1.0769 at 1.96 GHz. The data
+  are unchanged. The upstream openEMS simulation is excluded.
+open_questions:
+- The source omits the fabrication layout, laminate identification and connector model.
+- The calibration and measurement reference planes remain unknown.

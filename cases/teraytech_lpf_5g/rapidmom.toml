@@ -1,0 +1,70 @@
+# Generated from case.yaml and the stack by python -m emref build.
+# The planar ground is a PEC. The stack specifies finite conductivity.
+# The dielectric layers extend beyond the board outline. Any PEC boundary is infinite.
+# The loss tangent of RO4350B-class laminate is specified without a frequency. The dispersion model uses the band centre (9.005e+09 Hz).
+name = "teraytech_lpf_5g"
+
+[units]
+length = "um"
+
+[stack]
+
+[[stack.layer]]
+name = "ground"
+z = 0
+material = { model = "pec" }
+
+[[stack.layer]]
+name = "RO4350B-class laminate"
+z = 0
+thickness = 254
+material = { model = "djordjevic_sarkar", eps_r = 3.66, tan_d = 0.0037, freq = 9005000000.0 }
+
+[[stack.metal]]
+name = "TOP"
+gds = [1, 0]
+z = 254
+thickness = 35
+sigma = 58000000.0
+
+[[stack.metal]]
+name = "VIA"
+gds = [2, 0]
+z = 0
+thickness = 254
+sigma = 58000000.0
+model = "none/faces"
+
+[layout]
+gds = "layout.gds"
+
+[[port]]
+name = "P1"
+kind = "grounded"
+metal = "TOP"
+at = [[178.8, 6560.1], [178.8, 7124.8]]
+z0 = 50.0
+
+[[port]]
+name = "P2"
+kind = "grounded"
+metal = "TOP"
+at = [[20034.3, 6560.1], [20034.3, 7124.8]]
+z0 = 50.0
+
+[mesh]
+cell = 580.38528928
+tolerance = 11.294
+fill_holes = 11.294
+
+[sweep]
+band = [10000000.0, 18000000000.0]
+points = 2001
+tol = 0.001
+
+[gf]
+store = "rapidmom.gf"
+tol = 0.0001
+
+[output]
+touchstone = "rapidmom.s2p"

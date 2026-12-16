@@ -1,0 +1,65 @@
+id: antmicro_si_filter
+title: Antmicro 50 x 100 mm signal integrity board, five resonators at J19 and J20
+family: filter
+domain: pcb
+source:
+  authors: [Antmicro]
+  title: Signal Integrity Test Board and gerber2ems filter
+  url: https://github.com/antmicro/gerber2ems/tree/61136c9299acc6f844f48b40b02c4dbb6ff01b14/examples/filter
+  license: Apache-2.0
+  citation: Copyright (c) 2023 Antmicro. The importer converts KiCad copper to GDS.
+  files:
+  - path: https://raw.githubusercontent.com/antmicro/signal-integrity-test-board/de0b5922c372481bb146cbd1d0a9f3b7e97c124a/si-simulation-test-board.kicad_pcb
+    sha256: ad22910fb65d87b9506a860a2fc9a6ad8ddb0af7743be3a9df40e4edd2c2a318
+  - path: examples/filter/vna/s11.s1p
+    sha256: 0e1935d2be01640832f77452c4e3c1c0212fef301489b54ee966135f5a044d9d
+  - path: examples/filter/vna/s21.s1p
+    sha256: 5afabbf64fb8d214d340cb2e07c6c2449aeb70322ec538b2bb2363d14e4d25b1
+stack: ../antmicro_si_meander/stack.yaml
+layout:
+  file: ../antmicro_si_meander/layout.gds
+  outline_layer: [100, 0]
+  provenance: converted
+ports:
+- name: J19
+  kind: vertical
+  from: IN2
+  to: TOP
+  segment: [[2325, 23247.501], [2325, 25537.501]]
+  z0_ohm: 50
+- name: J20
+  kind: vertical
+  from: IN2
+  to: TOP
+  segment: [[47825, 23232.5], [47825, 25522.5]]
+  z0_ohm: 50
+measurements:
+- label: reflection
+  file: measured/s11.s1p
+  quantity: sparams
+  parameter: S11
+  source_file: examples/filter/vna/s11.s1p
+  reference_plane: The SMA launch is in the measurement. The model terminates at the pads.
+  calibration: The calibration and de-embedding procedure are unknown.
+- label: transmission
+  file: measured/s21.s1p
+  quantity: sparams
+  parameter: S21
+  source_file: examples/filter/vna/s21.s1p
+  reference_plane: The SMA launches are in the measurement. The model terminates at the pads.
+  calibration: The calibration and de-embedding procedure are unknown.
+band:
+  f_min_hz: 100000000
+  f_max_hz: 6000000000
+notes: >-
+  The two files contain complex reflection and forward transmission only.
+  The filenames identify the parameters. The Touchstone headers both describe
+  a single trace. The source does not supply S12 or S22. The measured reflection
+  reaches 1.2584 at 5.99 GHz. All samples are unchanged.
+  The model uses the complete revision 1.0.1 layout shared with the meander
+  case. Each probe spans the IN1 cutout from IN2 to a signal pad. The filter
+  has five alternating shorted resonators. The remaining SMA pads are open.
+  The connectors, solder mask and discrete components are omitted.
+open_questions:
+- The measurement planes, the driven end and the exact board revision need confirmation.
+- The VNA example contains a cropped Gerber layout. The other paths on the complete board may affect the response.

@@ -1,0 +1,61 @@
+# Generated from case.yaml and the stack by python -m emref build.
+# The planar ground is a PEC. The stack specifies finite conductivity.
+# The loss tangent of FR4 is specified without a frequency. The dispersion model uses the band centre (1.2345e+09 Hz).
+name = "quinapaxi_ring_b"
+
+[units]
+length = "um"
+
+[stack]
+
+[[stack.layer]]
+name = "ground"
+z = 0
+material = { model = "pec" }
+
+[[stack.layer]]
+name = "FR4"
+z = 0
+thickness = 1500
+material = { model = "djordjevic_sarkar", eps_r = 4.4673, tan_d = 0.0216, freq = 1234500000.0 }
+
+[[stack.metal]]
+name = "TOP"
+gds = [1, 0]
+z = 1500
+thickness = 17
+sigma = 58000000.0
+
+[layout]
+gds = "layout.gds"
+
+[[port]]
+name = "P1"
+kind = "grounded"
+metal = "TOP"
+at = [[-38000.0, -1385.0], [-38000.0, 1385.0]]
+z0 = 50.0
+
+[[port]]
+name = "P2"
+kind = "grounded"
+metal = "TOP"
+at = [[38000.0, -1385.0], [38000.0, 1385.0]]
+z0 = 50.0
+
+[mesh]
+cell = 7364.47616574
+tolerance = 55.4
+fill_holes = 55.4
+
+[sweep]
+band = [1185000000.0, 1284000000.0]
+points = 34
+tol = 0.001
+
+[gf]
+store = "rapidmom.gf"
+tol = 0.0001
+
+[output]
+touchstone = "rapidmom.s2p"

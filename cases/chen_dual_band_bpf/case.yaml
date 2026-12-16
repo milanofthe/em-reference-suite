@@ -1,0 +1,78 @@
+id: chen_dual_band_bpf
+title: Dual-band stub-loaded split-loop filter, 2.6 and 4.8 GHz, RT/duroid 5880
+family: filter
+domain: pcb
+source:
+  title: >-
+    A Dual-Band Filter Using a Multimode Resonator with Asymmetrically Loaded
+    Open-Circuited Stubs for Independent Passband Control
+  authors: [Qun Chen, Li Zhang, Liqin Liu]
+  url: https://www.mdpi.com/2072-666X/17/3/281
+  doi: 10.3390/mi17030281
+  citation: >-
+    Q. Chen, L. Zhang and L. Liu, Micromachines 17(3), 281 (2026), Sec. 4.
+    Copyright 2026 by the authors. The layout and numerical readings are adapted
+    under https://creativecommons.org/licenses/by/4.0/.
+  license: CC-BY-4.0
+  files:
+  - path: https://mdpi-res.com/d_attachment/micromachines/micromachines-17-00281/article_deploy/micromachines-17-00281.pdf
+    sha256: 2e722f6d0288378f18be39183f8bb08bf6fe430799f0348be57e8efbd1f95e09
+stack: stack.yaml
+layout:
+  file: layout.gds
+  provenance: reconstructed
+ports:
+- name: P1
+  kind: edge
+  layer: TOP
+  reference: bottom_boundary
+  segment: [[0, -3550], [0, -2450]]
+  z0_ohm: 50
+- name: P2
+  kind: edge
+  layer: TOP
+  reference: bottom_boundary
+  segment: [[20800, 2450], [20800, 3550]]
+  z0_ohm: 50
+reference_ports:
+- name: P1
+  kind: vertical
+  from: bottom_boundary
+  to: TOP
+  segment: [[0, -3550], [0, -2450]]
+  z0_ohm: 50
+- name: P2
+  kind: vertical
+  from: bottom_boundary
+  to: TOP
+  segment: [[20800, 2450], [20800, 3550]]
+  z0_ohm: 50
+measurements:
+- label: fig15
+  file: measured/fig15.csv
+  quantity: magnitude_db
+  reference_plane: The model places the ports on the loop edges. The measurement planes are unknown.
+  calibration: Section 4 reports an Agilent N5247A with SOLT calibration.
+  notes: >-
+    The importer reads the dashed red S11 and solid red S21 curves in Fig. 15.
+    It keeps columns with two separate red strokes and omits gaps and ambiguous
+    crossings. A pixel spans 6.9 MHz and 0.112 dB. The line thickness and the
+    ends of dashes introduce larger errors on steep slopes. The paper gives no
+    measurement uncertainty. The samples describe the plot, not the VNA sweep grid.
+band:
+  f_min_hz: 1000000000
+  f_max_hz: 6000000000
+notes: >-
+  Section 4 and Figs. 4 and 14 give two 10.3 by 18.1 mm loops separated by
+  0.2 mm. Each 22.2 mm half-loop follows the trace centre from the stub junction
+  to an open end, leaving a 3.4 mm split. The 6.8 and 0.8 mm stubs extend from
+  opposite edges of the 1.8 mm trace. The tap dimension t is ambiguous. Figure 4
+  suggests a 5.5 mm offset from the horizontal midline. In Fig. 14 the right pin
+  centre is about 42 pixels above the midline and its width is about 15 pixels
+  at 14 pixels/mm. The model uses a 1.1 mm contact centred 3 mm from the midline,
+  equivalent to measuring t from the nearest outer edge to the near side of the pin.
+  The pins tap portions of the loop sides. The model uses lumped edge contacts.
+  The connectors and solder are omitted.
+open_questions:
+- The tap geometry, connector launch and measurement planes need confirmation.
+- The copper thickness and surface finish are unknown.

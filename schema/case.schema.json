@@ -127,6 +127,8 @@
       }
     },
     "measurement": {
+      "if": { "properties": { "quantity": { "const": "magnitude_db" } } },
+      "then": { "required": ["notes"], "not": { "required": ["parameter"] } },
       "type": "object",
       "required": [
         "label",
@@ -144,11 +146,17 @@
         "file": {
           "type": "string"
         },
+        "parameter": {
+          "type": "string",
+          "pattern": "^S[1-9][1-9]$",
+          "description": "S-parameter stored as a single complex trace in a one-port Touchstone file."
+        },
         "quantity": {
           "enum": [
-            "sparams"
+            "sparams",
+            "magnitude_db"
           ],
-          "description": "A Touchstone file."
+          "description": "Complex S-parameters in Touchstone or measured magnitudes in CSV with frequency_hz and sIJ_db columns."
         },
         "reference_plane": {
           "type": "string",

@@ -1,0 +1,62 @@
+# Generated from case.yaml and the stack by python -m emref build.
+# The loss tangent of Subst1 is specified without a frequency. The dispersion model uses the band centre (2e+09 Hz).
+name = "qucs_five_stub"
+
+[units]
+length = "um"
+
+[stack]
+
+[[stack.layer]]
+name = "ground"
+z = 0
+material = { model = "pec" }
+
+[[stack.layer]]
+name = "Subst1"
+z = 0
+thickness = 1550
+material = { model = "djordjevic_sarkar", eps_r = 4.7, tan_d = 0.014, freq = 2000000000.0 }
+
+[[stack.metal]]
+name = "TOP"
+gds = [1, 0]
+z = 1550
+thickness = 35
+sigma = 59594755.6615
+
+[layout]
+gds = "layout.gds"
+
+[[port]]
+name = "P1"
+kind = "grounded"
+metal = "TOP"
+at = [[0.0, -1393.005], [0.0, 1393.005]]
+calibrated = true
+z0 = 50.0
+
+[[port]]
+name = "P2"
+kind = "grounded"
+metal = "TOP"
+at = [[109173.206, -1393.005], [109173.206, 1393.005]]
+calibrated = true
+z0 = 50.0
+
+[mesh]
+cell = 3072.9766493
+tolerance = 55.7202
+fill_holes = 55.7202
+
+[sweep]
+band = [1000000000.0, 3000000000.0]
+points = 401
+tol = 0.001
+
+[gf]
+store = "rapidmom.gf"
+tol = 0.0001
+
+[output]
+touchstone = "rapidmom.s2p"

@@ -1,0 +1,61 @@
+# Generated from case.yaml and the stack by python -m emref build.
+name = "weng_wideband_bpf"
+
+[units]
+length = "um"
+
+[stack]
+
+[[stack.layer]]
+name = "ground"
+z = 0
+material = { model = "pec" }
+
+[[stack.layer]]
+name = "RO4003C"
+z = 0
+thickness = 813
+material = { model = "djordjevic_sarkar", eps_r = 3.55, tan_d = 0.0021, freq = 2500000000, f1 = 1000, f2 = 1000000000000 }
+
+[[stack.metal]]
+name = "TOP"
+gds = [1, 0]
+z = 813
+thickness = 17.5
+sigma = 58000000
+
+[layout]
+gds = "layout.gds"
+
+[[port]]
+name = "P1"
+kind = "grounded"
+metal = "TOP"
+at = [[-567.5, 7940.0], [1202.5, 7940.0]]
+calibrated = true
+z0 = 50.0
+
+[[port]]
+name = "P2"
+kind = "grounded"
+metal = "TOP"
+at = [[-567.5, -7940.0], [1202.5, -7940.0]]
+calibrated = true
+z0 = 50.0
+
+[mesh]
+cell = 2357.23430924
+tolerance = 35.4
+fill_holes = 35.4
+
+[sweep]
+band = [500000000.0, 4500000000.0]
+points = 401
+tol = 0.001
+
+[gf]
+store = "rapidmom.gf"
+tol = 0.0001
+
+[output]
+touchstone = "rapidmom.s2p"

@@ -1,0 +1,85 @@
+id: kusama_slotted_bsf
+title: Slotted rectangular stub band-stop filter, 4 mm neck, FR-4
+family: filter
+domain: pcb
+source:
+  title: Compact and Broadband Microstrip Band-Stop Filters with Single Rectangular Stubs
+  authors:
+  - Yusuke Kusama
+  - Ryota Isozaki
+  url: https://www.mdpi.com/2076-3417/9/2/248
+  doi: 10.3390/app9020248
+  citation: Y. Kusama and R. Isozaki, Applied Sciences 9(2), 248 (2019), Secs. 3 and 4. Copyright 2019
+    by the authors. The layout and numerical readings are adapted under https://creativecommons.org/licenses/by/4.0/.
+  license: CC-BY-4.0
+  files:
+  - path: https://mdpi-res.com/d_attachment/applsci/applsci-09-00248/article_deploy/applsci-09-00248.pdf
+    sha256: b1bec5821b657c266785ee1e17080209098e95d1b7ff45fc748cfdc8f47fd2a4
+stack: stack.yaml
+layout:
+  file: layout.gds
+  provenance: reconstructed
+ports:
+- name: P1
+  kind: line
+  layer: TOP
+  reference: bottom_boundary
+  segment:
+  - - 0
+    - 0
+  - - 0
+    - 3000
+  z0_ohm: 50
+- name: P2
+  kind: line
+  layer: TOP
+  reference: bottom_boundary
+  segment:
+  - - 100000
+    - 0
+  - - 100000
+    - 3000
+  z0_ohm: 50
+reference_ports:
+- name: P1
+  kind: vertical
+  from: bottom_boundary
+  to: TOP
+  segment:
+  - - 0
+    - 0
+  - - 0
+    - 3000
+  z0_ohm: 50
+- name: P2
+  kind: vertical
+  from: bottom_boundary
+  to: TOP
+  segment:
+  - - 100000
+    - 0
+  - - 100000
+    - 3000
+  z0_ohm: 50
+measurements:
+- label: fig9
+  file: measured/fig9.csv
+  quantity: magnitude_db
+  reference_plane: Section 3.2 places the measurement planes at the coaxial connector tips. The model
+    ends at the board edges and omits the SMA launches.
+  calibration: The authors used SOLT calibration on an Agilent E8362C with 1 kHz IF bandwidth.
+  notes: The purple dashed and solid vector curves in Fig. 9 give S11 and S21 for n = 4 mm. The importer
+    maps their visible Bezier endpoints to the labelled axes and rounds to 1 MHz and 0.1 dB. The plotted
+    points are about 50 MHz apart. Section 3.2 reports 401 samples from 0.01 to 10 GHz, which would give
+    about 25 MHz spacing on a linear sweep. The table follows the published graph. The paper gives no
+    measurement uncertainty.
+band:
+  f_min_hz: 14000000
+  f_max_hz: 4959000000
+notes: Figure 5e gives a 19.4 by 15.9 mm stub with a 0.7 mm wide neck of length 4 mm. The model centres
+  the stub on the 3 mm wide through line along the 100 mm dimension of the board. The 0.7 mm clearance
+  between the stub shoulders and the feed follows pattern (d) in Sec. 3.1. The model assumes the same
+  clearance for the two slots beside the neck.
+open_questions:
+- The authors do not dimension the width of the slots beside the neck or the feed length.
+- The plotted sample spacing needs confirmation from the raw VNA data.

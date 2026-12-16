@@ -1,0 +1,32 @@
+name: chen_rt5880
+title: RT/duroid 5880 microstrip, 0.787 mm
+source:
+  authors: [Qun Chen, Li Zhang, Liqin Liu]
+  url: https://doi.org/10.3390/mi17030281
+  license: CC-BY-4.0
+boundaries:
+  bottom:
+    sigma_s_per_m: 58000000
+    provenance: assumed
+  top: open
+lateral: infinite
+dielectrics:
+- name: RT5880
+  thickness_um: 787
+  er: 2.2
+  tand: 0.0009
+  model: constant
+  provenance:
+    default: published
+    model: assumed
+conductors:
+- name: TOP
+  kind: metal
+  gds: [1, 0]
+  z_um: [787, 804.5]
+  sigma_s_per_m: 58000000
+  provenance: assumed
+notes: >-
+  Section 4 reports the dielectric thickness, relative permittivity and loss
+  tangent. The model assumes constant dielectric properties, 17.5 um of smooth
+  copper on top and an infinite copper ground plane.

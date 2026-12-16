@@ -6,6 +6,7 @@ requires-python = ">=3.10"
 license = "MIT"
 dependencies = [
     "numpy>=1.24",
+    "scipy",
     "pyyaml>=6.0",
     "gdstk>=0.9",
     "shapely>=2.0",

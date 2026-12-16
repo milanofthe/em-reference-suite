@@ -1,0 +1,39 @@
+name: chang_tly5
+title: Taconic TLY-5 microstrip, 0.76 mm
+source:
+  authors: [Hyungjun Chang, Taejun Lim, Kristian Chavdarov Dimitrov, Yongshik Lee]
+  url: https://www.mdpi.com/1424-8220/22/15/5527
+  license: CC-BY-4.0
+boundaries:
+  bottom: pec
+  top: open
+lateral: infinite
+dielectrics:
+- name: TLY-5
+  thickness_um: 760
+  er: 2.2
+  tand: 0.0009
+  f_ref_hz: 10000000000
+  model: djordjevic_sarkar
+  f_low_hz: 1000
+  f_high_hz: 1000000000000
+  provenance:
+    default: published
+    tand: datasheet
+    f_ref_hz: datasheet
+    model: assumed
+    f_low_hz: assumed
+    f_high_hz: assumed
+conductors:
+- name: TOP
+  kind: metal
+  gds: [1, 0]
+  z_um: [760, 795]
+  sigma_s_per_m: 58000000
+  provenance: assumed
+notes: >-
+  Page 5 specifies the substrate, thickness and permittivity. The loss tangent
+  at 10 GHz comes from the TLY-5 row in the AGC Solutions Guide at
+  https://www.agc-multimaterial.com/agc-downloads/AGC_Solutions_Guide_EN.pdf.
+  The model assumes smooth 35 um copper, a PEC ground and the RapidMoM relaxation
+  band from 1 kHz to 1 THz.

@@ -92,14 +92,6 @@
   missing: SMA connectors are in the data, er and tand are fitted to the same lines, and the via wall positions of the CPWG are not given.
   blocker: geometry
 
-- name: Antmicro signal integrity test board (gerber2ems examples)
-  url: https://github.com/antmicro/gerber2ems
-  license: Apache-2.0
-  domain: pcb
-  has: Gerber files and a stackup file; measured S11 of meander and stub examples and a filter, 0.1 to 6 GHz.
-  missing: SMA connectors are in the data, mostly one-port, generic FR-4 values (4.18 / 0.02).
-  blocker: connector
-
 - name: IHP SG13G2 RF pad dummies (module S439S)
   url: https://github.com/IHP-GmbH/IHP-Open-PDK/tree/main/ihp-sg13g2/libs.doc/meas
   license: Apache-2.0
@@ -148,14 +140,6 @@
   has: Qucs schematic with all section dimensions, the as-built KiCad layout upstream (framagit f4hdg/Transverter_23cm), an R&S ZNB8 measurement 100 kHz to 5 GHz.
   missing: A license from the designer, the laminate (er 4.2 and tand 0.035 are design values) and fab, the connector type and the calibration plane.
   blocker: license
-
-- name: Qucs-RFlayout stub filter test case
-  url: https://github.com/thomaslepoix/Qucs-RFlayout/tree/master/test/stub
-  license: GPL-3.0
-  domain: pcb
-  has: Qucs schematic with dimensions and substrate parameters, an R&S ZVRE measurement 1 to 3 GHz.
-  missing: Designer, fab, connectors and calibration are not documented; the layout exists only as the schematic.
-  blocker: connector
 
 - name: Lime Microsystems Vivaldi antenna, RO4350B
   url: https://github.com/myriadrf/vivaldi-antenna

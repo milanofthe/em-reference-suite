@@ -110,8 +110,9 @@ def _references(case: Case) -> list[str]:
 
 def summary_line(case: Case) -> str:
     f_min, f_max = case.band
+    count = len(case.ports())
     return (f"{case.raw['domain']} | {case.raw['family']} | stack `{case.stack.name}` | "
-            f"{len(case.ports())} ports | {_ghz(f_min)}-{_ghz(f_max)} GHz")
+            f"{count} port{'s' if count != 1 else ''} | {_ghz(f_min)}-{_ghz(f_max)} GHz")
 
 
 def case_readme(case: Case) -> str:
@@ -122,6 +123,9 @@ def case_readme(case: Case) -> str:
              f'<td width="50%"><img src="{LAYOUT_SVG}" width="100%"></td>',
              f'<td width="50%"><img src="{SPARAMS_SVG}" width="100%"></td>',
              '</tr></table>', "",
+             "## RapidMoM", "",
+             "Run the [project](rapidmom.toml) from the suite root.", "",
+             "```bash", f"rapidmom run cases/{case.id}/rapidmom.toml", "```", "",
              "## Source", "",
              f"- Authors: {', '.join(src['authors'])}",
              f"- URL: {src['url']}" + (f" (commit `{src['commit']}`)" if "commit" in src else "")]
@@ -135,8 +139,13 @@ def case_readme(case: Case) -> str:
         lines += ["", "## Measurements", "",
                   "| label | file | reference plane | calibration |", "|---|---|---|---|"]
         for m in case.measurements():
-            lines.append(f"| {m.label} | `{m.meta['file']}` | {m.meta['reference_plane']} | "
+            label_text = m.label + (f" ({m.meta['parameter']})" if "parameter" in m.meta else "")
+            lines.append(f"| {label_text} | `{m.meta['file']}` | {m.meta['reference_plane']} | "
                          f"{m.meta['calibration']} |")
+
+        for m in case.measurements():
+            if m.meta.get("notes"):
+                lines += ["", f"**{m.label}**", "", m.meta["notes"]]
 
     lines += ["", "## Ports", ""] + _port_table(case.ports())
     if "reference_ports" in case.raw:
