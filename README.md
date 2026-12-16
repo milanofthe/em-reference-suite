@@ -58,7 +58,7 @@ and traces from the cited inputs. The Antmicro projects share one board layout.
 <td width="50%"><a href="cases/chang_coupler_a"><img src="cases/chang_coupler_a/layout.svg" width="100%"></a></td>
 <td width="50%"><img src="cases/chang_coupler_a/sparams.svg" width="100%"></td>
 </tr>
-<tr><td colspan="2"><a href="cases/chen_dual_band_bpf"><b>Dual-band stub-loaded split-loop filter, 2.6 and 4.8 GHz, RT/duroid 5880</b></a><br>pcb | filter | stack chen_rt5880 | 2 ports | 1-6 GHz | incomplete, 2 open questions | references: none<br><a href="https://www.mdpi.com/2072-666X/17/3/281">source</a> | <a href="https://doi.org/10.3390/mi17030281">doi:10.3390/mi17030281</a> | CC-BY-4.0</td></tr>
+<tr><td colspan="2"><a href="cases/chen_dual_band_bpf"><b>Dual-band stub-loaded split-loop filter, 2.6 and 4.8 GHz, RT/duroid 5880</b></a><br>pcb | filter | stack chen_rt5880 | 2 ports | 1-6 GHz | incomplete, 3 open questions | references: none<br><a href="https://www.mdpi.com/2072-666X/17/3/281">source</a> | <a href="https://doi.org/10.3390/mi17030281">doi:10.3390/mi17030281</a> | CC-BY-4.0</td></tr>
 <tr>
 <td width="50%"><a href="cases/chen_dual_band_bpf"><img src="cases/chen_dual_band_bpf/layout.svg" width="100%"></a></td>
 <td width="50%"><img src="cases/chen_dual_band_bpf/sparams.svg" width="100%"></td>
