@@ -1,5 +1,5 @@
 """The two README figures of a case: the layout seen from the top, and the
-measured S-parameters with the 3D references on top.
+source S-parameters with the 3D references on top.
 """
 from __future__ import annotations
 
@@ -38,8 +38,9 @@ def layout(case: Case, path: Path) -> Path:
         if p.deembed_um:
             plane = _shifted(p, layers[p.layer])
             ax.plot(*zip(*plane), color=style.INK, lw=1, ls="--", zorder=5)
-        (ax_, ay), (bx, by) = p.segment
-        ax.plot([ax_, bx], [ay, by], color=style.INK, lw=3, solid_capstyle="butt", zorder=5)
+        for segment in (p.segment, p.target_segment):
+            if segment:
+                ax.plot(*zip(*segment), color=style.INK, lw=3, solid_capstyle="butt", zorder=5)
         ax.plot(*p.midpoint, marker="o", ms=4, color=style.INK, zorder=5)
         ax.annotate(p.name, p.midpoint, textcoords="offset points", xytext=(5, -10),
                     color=style.INK, fontsize=style.FONT_SIZE)
@@ -91,6 +92,7 @@ def sparams(case: Case, path: Path) -> Path:
 
     f_min, f_max = case.band
     curves = [(m.network(), None, "", m.meta.get("parameter")) for m in case.measurements() if not m.magnitude_only]
+    curves += [(s.network(), None, f" {s.label}", None) for s in case.simulations()]
     refs = case.references()
     curves += [(r.network(), style.SOLVER[r.solver], f" {r.solver}", None) for r in refs]
     if curves:
@@ -130,9 +132,17 @@ def sparams(case: Case, path: Path) -> Path:
     mag.legend(loc="best", fontsize=style.FONT_SIZE - 1)
     title = {(True, False): "measured", (False, True): "3D references",
              (True, True): "measured (solid) and 3D references (dashed)"}
-    heading = title[bool(case.measurements()), bool(refs)]
-    if any(not converged(r.meta) for r in refs):
+    pending = any(not converged(r.meta) for r in refs)
+    if case.simulations():
+        heading = "Measured and published simulation" if case.measurements() else "Published simulation"
+        if refs:
+            heading += " and 3D results (dashed)"
+            if pending:
+                heading += " (not converged)"
+    elif pending:
         heading = "Measurement and 3D simulation (not converged)" if case.measurements() else "3D simulation (not converged)"
+    else:
+        heading = title[bool(case.measurements()), bool(refs)]
     mag.set_title(heading if curves else "Measured magnitude digitized from the paper", loc="left")
     fig.tight_layout()
     style.save(fig, path)

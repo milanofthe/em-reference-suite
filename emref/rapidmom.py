@@ -43,7 +43,7 @@ def _material(d: dict, band: tuple[float, float], notes: list[str]) -> str:
 
 def _ports(ports: list[Port], notes: list[str]) -> tuple[list[str], int]:
     def contact(p):
-        return f'{{ metal = {json.dumps(p.layer)}, at = {json.dumps(p.segment)} }}'
+        return f'{{ metal = {json.dumps(p.layer)}, at = {json.dumps(p.target_segment or p.segment)} }}'
 
     if len(ports) == 2 and all(p.reference == "common_node" for p in ports):
         a, b = ports
@@ -62,7 +62,7 @@ def _ports(ports: list[Port], notes: list[str]) -> tuple[list[str], int]:
                       f"at = {json.dumps(p.segment)}"]
             if p.kind == "line":
                 lines.append("calibrated = true")
-        elif p.kind == "vertical":
+        elif p.lumped:
             lines += ['kind = "between"', f"plus = {contact(p)}",
                       f"minus = {{ metal = {json.dumps(p.reference)}, at = {json.dumps(p.segment)} }}"]
         else:
@@ -81,7 +81,7 @@ def _sweep(case: Case, reference_ports: bool) -> list[str]:
         # Both solvers can run independently, before the reference is available.
         from .solvers.palace import FREQ_POINTS
         return [f"band = [{lo}, {hi}]", f"points = {FREQ_POINTS}"]
-    grids = [m.frequencies() for m in case.measurements()]
+    grids = [m.frequencies() for m in case.source_data()]
     if not grids:
         grids = [case.references()[0].network().f]
     freqs = np.unique(np.concatenate(grids))
@@ -95,8 +95,8 @@ def _sweep(case: Case, reference_ports: bool) -> list[str]:
 
 def project(case: Case, *, reference_ports: bool = False, directory: Path | None = None) -> str:
     terminals = case.reference_ports() if reference_ports else case.ports()
-    if reference_ports and any(p.kind != "vertical" for p in terminals):
-        raise ValueError(f"{case.id} needs vertical reference_ports for a Palace comparison")
+    if reference_ports and any(not p.lumped for p in terminals):
+        raise ValueError(f"{case.id} needs vertical or coplanar lumped ports for a Palace comparison")
     stack = case.stack
     layers, unknown = case.geometry()
     if unknown:

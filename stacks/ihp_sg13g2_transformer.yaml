@@ -1,0 +1,30 @@
+name: ihp_sg13g2_transformer
+title: IHP SG13G2 transformer, 200 um die with planar passivation
+source:
+  title: gds2palace_ihp_sg13g2, transformer stack SG13G2_200um
+  authors: [Volker Muehlhaus]
+  url: https://github.com/VolkerMuehlhaus/gds2palace_ihp_sg13g2/blob/f161bfdc28a9beeb6abb54f2eb64072de3adf3f8/more_examples/mesh_convergence/mesh_convergence_transformer/SG13G2_200um.xml
+  commit: f161bfdc28a9beeb6abb54f2eb64072de3adf3f8
+  license: GPL-3.0-or-later
+  files:
+    - path: more_examples/mesh_convergence/mesh_convergence_transformer/SG13G2_200um.xml
+      sha256: adf2426a98077fbc40dbee21f26618a11974e5303de454a802cea1f1a73f2850
+boundaries: {bottom: open, top: open}
+lateral: infinite
+dielectrics:
+  - {name: Substrate, thickness_um: 180.0, er: 11.9, tand: 0.0, sigma_s_per_m: 2.0, provenance: published}
+  - {name: EPI, thickness_um: 3.75, er: 11.9, tand: 0.0, sigma_s_per_m: 5.0, provenance: published}
+  - {name: SiO2, thickness_um: 15.7303, er: 4.1, tand: 0.0, provenance: published}
+  - {name: Passive, thickness_um: 0.4, er: 6.6, tand: 0.0, provenance: published}
+conductors:
+  - {name: Metal3, kind: metal, gds: [30, 0], z_um: [186.78, 187.27], sigma_s_per_m: 23.19e+6, provenance: published}
+  - {name: Metal5, kind: metal, gds: [67, 0], z_um: [188.84, 189.33], sigma_s_per_m: 23.19e+6, provenance: published}
+  - {name: TopVia1, kind: via, gds: [125, 0], z_um: [189.33, 190.1803], sigma_s_per_m: 2.191e+6, provenance: published}
+  - {name: TopMetal1, kind: metal, gds: [126, 0], z_um: [190.1803, 192.1803], sigma_s_per_m: 27.8e+6, provenance: published}
+  - {name: TopVia2, kind: via, gds: [133, 0], z_um: [192.1803, 194.9803], sigma_s_per_m: 3.143e+6, provenance: published}
+  - {name: TopMetal2, kind: metal, gds: [134, 0], z_um: [194.9803, 197.9803], sigma_s_per_m: 30.3e+6, provenance: published}
+notes: >
+  The conductor heights include the 183.75 um substrate offset in the XML. The stack
+  lists only the conductors used in the transformer. The infinite lateral extent
+  approximates the published model, which used a 100 um margin, 100 um of surrounding
+  air and absorbing boundaries on all six faces.

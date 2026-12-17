@@ -7,7 +7,7 @@ the measurement, not a defect of the entry).
 from __future__ import annotations
 
 import numpy as np
-from shapely.geometry import LineString
+from shapely.geometry import LineString, Polygon
 
 from .case import REFERENCE_PASSIVITY_TOL, Case, sha256, union, validate_schema
 from .stack import Stack
@@ -37,10 +37,21 @@ def check_ports(case: Case, ports: list, layers: dict[str, list]) -> list[str]:
             continue
         seg = LineString(p.segment)
         metal = union(layers[p.layer])
-        if p.kind in ("edge", "line"):
-            if seg.distance(metal.boundary) > TOUCH_UM or seg.length - seg.intersection(
-                    metal.boundary.buffer(TOUCH_UM)).length > TOUCH_UM:
-                out.append(f"port {p.name}: segment does not lie on an edge of {p.layer}")
+        if p.kind in ("edge", "line", "coplanar"):
+            edges = metal.boundary.buffer(TOUCH_UM)
+            contacts = (seg, LineString(p.target_segment)) if p.target_segment else (seg,)
+            for contact in contacts:
+                if not contact.length or not edges.covers(contact):
+                    out.append(f"port {p.name}: segment does not lie on an edge of {p.layer}")
+            if p.target_segment:
+                try:
+                    p.coplanar_direction()
+                except ValueError as exc:
+                    out.append(str(exc))
+                    continue
+                sheet = Polygon(p.segment + p.target_segment[::-1])
+                if sheet.buffer(-TOUCH_UM).intersects(metal):
+                    out.append(f"port {p.name}: the coplanar sheet crosses metal")
         else:
             if seg.distance(metal) > TOUCH_UM:
                 out.append(f"port {p.name}: segment does not touch {p.layer}")
@@ -81,11 +92,12 @@ def check_network(tag: str, net, nports: int, band: tuple[float, float]
     return errors, warnings
 
 
-def check_measurement(case: Case) -> tuple[list[str], list[str]]:
+def check_source_data(case: Case) -> tuple[list[str], list[str]]:
     errors, warnings = [], []
-    for m in case.measurements():
+    for m in case.source_data():
+        tag = ("simulation " if m.simulated else "measurement ") + m.label
         if not m.path.exists():
-            errors.append(f"measurement {m.label}: {m.path.name} missing")
+            errors.append(f"{tag}: {m.path.name} missing")
             continue
         if m.magnitude_only:
             try:
@@ -105,7 +117,12 @@ def check_measurement(case: Case) -> tuple[list[str], list[str]]:
             if max(map(int, key[1:])) > count:
                 errors.append(f"{m.label}: {key} has no matching ports")
             count = 1
-        e, w = check_network(f"measurement {m.label}", m.network(), count, case.band)
+        net = m.network()
+        e, w = check_network(tag, net, count, case.band)
+        if m.simulated and not e:
+            z0 = [p.z0_ohm for p in case.ports()]
+            if "line" in z0 or not np.allclose(net.z0, z0):
+                e.append(f"{tag}: reference impedances differ from the port Z0 {z0}")
         errors += e
         warnings += w
     return errors, warnings
@@ -129,9 +146,9 @@ def converged(meta: dict) -> bool:
 def check_references(case: Case) -> tuple[list[str], list[str]]:
     errors, warnings = [], []
     ports = case.reference_ports()
-    if case.references() and any(p.kind != "vertical" for p in ports):
+    if case.references() and any(not p.lumped for p in ports):
         errors.append(f"{case.reference_ports_key}: the references need lumped ports "
-                      "(kind vertical); add reference_ports")
+                      "(vertical or coplanar); add reference_ports")
         return errors, warnings
     for r in case.references():
         tag = f"reference {r.solver}"
@@ -174,7 +191,7 @@ def check_sources(case: Case) -> list[str]:
     """The committed copies still hash to what the upstream files hashed to."""
     out = []
     hashes = {f["path"]: f["sha256"] for f in case.raw["source"].get("files", [])}
-    pairs = [(m.meta.get("source_file"), m.path) for m in case.measurements()]
+    pairs = [(m.meta.get("source_file"), m.path) for m in case.source_data()]
     pairs.append((case.raw["layout"].get("source_file"), case.gds_path))
     for upstream, local in pairs:
         if upstream is None or not local.exists():
@@ -206,8 +223,8 @@ def check_case(case: Case) -> tuple[list[str], list[str]]:
         errors.append("stack has lateral: outline but the layout draws no outline "
                       "(layout.outline_layer)")
     errors += check_sources(case)
-    if not case.measurements() and not case.references():
-        errors.append("neither a measurement nor a reference")
-    e, warnings = check_measurement(case)
+    if not case.source_data() and not case.references():
+        errors.append("missing measurements, published simulations or solver references")
+    e, warnings = check_source_data(case)
     e2, w2 = check_references(case)
     return errors + e + e2, warnings + w2

@@ -1,0 +1,60 @@
+id: sparx160_wpd
+title: SPARX160 Wilkinson power divider, IHP SG13G2
+family: divider
+domain: onchip
+source:
+  title: SPARX 160 GHz six-port receiver, EM verification
+  authors: [The SPARX Team, Johannes Kepler University Linz]
+  url: https://github.com/iic-jku/SG13CMOS_SPARX/tree/08ec94dcebc0ec30e6357f4938b4b0fe29e0b0de/verification/em
+  commit: 08ec94dcebc0ec30e6357f4938b4b0fe29e0b0de
+  license: Apache-2.0 WITH SHL-2.1
+  files:
+    - path: verification/em/layout/sparx_wpd_160GHz_50Ohm_TM2_M5_e_r_4_1_config_U.gds
+      sha256: 3e00cfaa1001335801f5769f658de3198acf892b479b44939da1add984d0a07e
+    - path: verification/em/s-parameter/sparx_wpd_160GHz_50Ohm_TM2_M5_e_r_4_1_config_U.s3p
+      sha256: 410bff8ace1ff7060d1568dbb4b2815532ba8816285b8c2fa190dc07127d9da0
+    - path: verification/em/palace_model/sparx_wpd_160GHz_50Ohm_TM2_M5_e_r_4_1_config_U_data/port_information.json
+      sha256: 93547a0a5379edc6799683afed9efc11154e024de203c0017691d24d9ecad00b
+    - path: verification/em/palace_model/sparx_wpd_160GHz_50Ohm_TM2_M5_e_r_4_1_config_U_data/config.json
+      sha256: ed77fb67f95fa03f205c26507cb9003e869682eeb3e1be4b02c9a3d9d8770516
+stack: sparx_sg13g2_nosub
+layout:
+  file: layout.gds
+  provenance: original
+  source_file: verification/em/layout/sparx_wpd_160GHz_50Ohm_TM2_M5_e_r_4_1_config_U.gds
+  ignore_layers: [[201, 0], [202, 0], [203, 0]]
+ports:
+  - name: P1
+    kind: vertical
+    from: Metal5
+    to: TopMetal2
+    segment: [[0.0, -3.6], [0.0, 3.6]]
+    z0_ohm: 50
+  - name: P2
+    kind: vertical
+    from: Metal5
+    to: TopMetal2
+    segment: [[155.52, 76.01], [155.52, 83.21]]
+    z0_ohm: 50
+  - name: P3
+    kind: vertical
+    from: Metal5
+    to: TopMetal2
+    segment: [[155.52, -83.21], [155.52, -76.01]]
+    z0_ohm: 50
+simulations:
+  - label: palace
+    file: published/palace.s3p
+    source_file: verification/em/s-parameter/sparx_wpd_160GHz_50Ohm_TM2_M5_e_r_4_1_config_U.s3p
+    reference_plane: The raw data use the lumped sheets between Metal5 and TopMetal2 before de-embedding.
+    notes: >
+      The Palace model uses second-order elements and absorbing boundaries of
+      order two. It uses surface impedance on the metals and no adaptive mesh
+      refinement. The sweep has 101 points at 1.6 GHz intervals.
+band: {f_min_hz: 80000000000, f_max_hz: 240000000000}
+notes: >
+  The vertical ports follow the long edge at xmin or ymin of each GDS marker,
+  as in gds2palace. The markers occupy layers 201 to 203.
+  This revision preserves the output markers from the solve. The later
+  sparx160_wpd.gds rotates both output markers relative to the published
+  port coordinates while retaining the same conductors and raw S-parameters.

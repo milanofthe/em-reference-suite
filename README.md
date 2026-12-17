@@ -1,7 +1,9 @@
 # EM Reference Suite
 
-The suite pairs planar RF layouts (GDS) with their stacks, ports and measured
-S-parameters. The gallery lists the available 3D references for each case.
+The suite pairs planar RF layouts (GDS) with their stacks, ports and S-parameters.
+Each case distinguishes measurements, published simulations and 3D solutions
+with a refinement record. The original files in `published/` retain the source's
+port planes and impedances. The suite checks their hashes against the source.
 Each case states its license.
 
 | status | meaning |
@@ -21,7 +23,7 @@ rapidmom run cases/ihp_sg13g2_line880/rapidmom.toml
 ```
 
 The adaptive sweep writes a Touchstone file beside the project at the in-band
-measurement frequencies. Each project records the model assumptions at the top.
+source frequencies. Each project records the model assumptions at the top.
 The mesh uses a fifteenth of the shortest nominal wavelength. Check mesh
 convergence and match port impedances and reference planes before comparing
 traces. The generated mesh has no convergence guarantee.
@@ -45,7 +47,14 @@ Use the results for validation only when both the box and order changes
 in `meta.yaml` fall within the convergence bound.
 Palace models the metal volumes and the specified ground conductivity.
 RapidMoM uses an infinite planar stack and a PEC ground for a conducting
-bottom boundary. The measurement can use another impedance or reference plane.
+bottom boundary. Palace excites a rectangular sheet. RapidMoM subtracts the
+static vacuum contribution from the vertical port kernel. Matching the contact
+segments and impedances leaves this difference in the port models.
+The measurement can use another impedance or reference plane.
+
+The order and box checks do not establish that the volume mesh resolves the
+skin depth. Check the metal model separately before using a trace as a loss
+reference.
 
 ## Paper cases
 
@@ -136,6 +145,11 @@ and traces from the cited inputs. The Antmicro projects share one board layout.
 <td width="50%"><a href="cases/ihp_sg13g2_line880"><img src="cases/ihp_sg13g2_line880/layout.svg" width="100%"></a></td>
 <td width="50%"><img src="cases/ihp_sg13g2_line880/sparams.svg" width="100%"></td>
 </tr>
+<tr><td colspan="2"><a href="cases/ihp_sg13g2_transformer"><b>IHP SG13G2 center-tapped transformer for 30 GHz</b></a><br>onchip | transformer | stack ihp_sg13g2_transformer | 5 ports | 0.01-200 GHz | complete | references: none | published simulations: palace<br><a href="https://github.com/VolkerMuehlhaus/gds2palace_ihp_sg13g2/tree/f161bfdc28a9beeb6abb54f2eb64072de3adf3f8/more_examples/mesh_convergence/mesh_convergence_transformer">source</a> | GPL-3.0-or-later</td></tr>
+<tr>
+<td width="50%"><a href="cases/ihp_sg13g2_transformer"><img src="cases/ihp_sg13g2_transformer/layout.svg" width="100%"></a></td>
+<td width="50%"><img src="cases/ihp_sg13g2_transformer/sparams.svg" width="100%"></td>
+</tr>
 <tr><td colspan="2"><a href="cases/kusama_slotted_bsf"><b>Slotted rectangular stub band-stop filter, 4 mm neck, FR-4</b></a><br>pcb | filter | stack kusama_nz30kr | 2 ports | 0.014-4.959 GHz | incomplete, 2 open questions | references: none<br><a href="https://www.mdpi.com/2076-3417/9/2/248">source</a> | <a href="https://doi.org/10.3390/app9020248">doi:10.3390/app9020248</a> | CC-BY-4.0</td></tr>
 <tr>
 <td width="50%"><a href="cases/kusama_slotted_bsf"><img src="cases/kusama_slotted_bsf/layout.svg" width="100%"></a></td>
@@ -170,6 +184,26 @@ and traces from the cited inputs. The Antmicro projects share one board layout.
 <tr>
 <td width="50%"><a href="cases/quinapaxi_ring_e"><img src="cases/quinapaxi_ring_e/layout.svg" width="100%"></a></td>
 <td width="50%"><img src="cases/quinapaxi_ring_e/sparams.svg" width="100%"></td>
+</tr>
+<tr><td colspan="2"><a href="cases/sparx160_blc"><b>SPARX160 branch-line coupler, IHP SG13G2</b></a><br>onchip | coupler | stack sparx_sg13g2_nosub | 4 ports | 80-240 GHz | incomplete, 1 open questions | references: none | published simulations: palace<br><a href="https://github.com/iic-jku/SG13CMOS_SPARX/tree/213fcc78bea0a683ded3aaa0b92ebcd64aa83b36/verification/em">source</a> | Apache-2.0 WITH SHL-2.1</td></tr>
+<tr>
+<td width="50%"><a href="cases/sparx160_blc"><img src="cases/sparx160_blc/layout.svg" width="100%"></a></td>
+<td width="50%"><img src="cases/sparx160_blc/sparams.svg" width="100%"></td>
+</tr>
+<tr><td colspan="2"><a href="cases/sparx160_bpf"><b>SPARX160 hairpin coupled-line bandpass filter, IHP SG13G2</b></a><br>onchip | filter | stack sparx_sg13g2_nosub | 2 ports | 80-240 GHz | incomplete, 1 open questions | references: none | published simulations: palace<br><a href="https://github.com/iic-jku/SG13CMOS_SPARX/tree/213fcc78bea0a683ded3aaa0b92ebcd64aa83b36/verification/em">source</a> | Apache-2.0 WITH SHL-2.1</td></tr>
+<tr>
+<td width="50%"><a href="cases/sparx160_bpf"><img src="cases/sparx160_bpf/layout.svg" width="100%"></a></td>
+<td width="50%"><img src="cases/sparx160_bpf/sparams.svg" width="100%"></td>
+</tr>
+<tr><td colspan="2"><a href="cases/sparx160_core"><b>SPARX160 six-port receiver core with termination port, IHP SG13G2</b></a><br>onchip | receiver | stack sparx_sg13g2_nosub | 7 ports | 80-240 GHz | incomplete, 1 open questions | references: none | published simulations: palace<br><a href="https://github.com/iic-jku/SG13CMOS_SPARX/tree/213fcc78bea0a683ded3aaa0b92ebcd64aa83b36/verification/em">source</a> | Apache-2.0 WITH SHL-2.1</td></tr>
+<tr>
+<td width="50%"><a href="cases/sparx160_core"><img src="cases/sparx160_core/layout.svg" width="100%"></a></td>
+<td width="50%"><img src="cases/sparx160_core/sparams.svg" width="100%"></td>
+</tr>
+<tr><td colspan="2"><a href="cases/sparx160_wpd"><b>SPARX160 Wilkinson power divider, IHP SG13G2</b></a><br>onchip | divider | stack sparx_sg13g2_nosub | 3 ports | 80-240 GHz | complete | references: none | published simulations: palace<br><a href="https://github.com/iic-jku/SG13CMOS_SPARX/tree/08ec94dcebc0ec30e6357f4938b4b0fe29e0b0de/verification/em">source</a> | Apache-2.0 WITH SHL-2.1</td></tr>
+<tr>
+<td width="50%"><a href="cases/sparx160_wpd"><img src="cases/sparx160_wpd/layout.svg" width="100%"></a></td>
+<td width="50%"><img src="cases/sparx160_wpd/sparams.svg" width="100%"></td>
 </tr>
 <tr><td colspan="2"><a href="cases/teraytech_bpf_10g"><b>Coupled-line band-pass filter, 10 GHz, RO4350B</b></a><br>pcb | filter | stack teraytech_ro4350b | 2 ports | 0.01-18 GHz | incomplete, 3 open questions | references: none<br><a href="https://github.com/TerayTech/microstrip_filters">source</a> | MIT</td></tr>
 <tr>
