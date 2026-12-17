@@ -133,7 +133,7 @@ def cmd_model(args) -> int:
         er, tand = ("-", "-") if mt.kind == "conductor" else (f"{mt.er:g}", f"{mt.tand:g}")
         print(f"{mt.name:24s} {mt.kind:10s} {er:>6s} {tand:>7s} {sigma:>11s}  {disp}")
     print()
-    print("ports (lumped, vertical rectangle)")
+    print("ports (lumped, rectangular sheet)")
     print(f"{'name':5s} {'minus -> plus':28s} {'z0':>5s}  corners [um]")
     for p in m.ports:
         corners = " ".join("({:g}, {:g}, {:g})".format(*c) for c in p.corners)

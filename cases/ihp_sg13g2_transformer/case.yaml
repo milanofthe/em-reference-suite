@@ -1,0 +1,70 @@
+id: ihp_sg13g2_transformer
+title: IHP SG13G2 center-tapped transformer for 30 GHz
+family: transformer
+domain: onchip
+source:
+  title: How fine a mesh does this 30 GHz transformer need? (IHP SG13G2)
+  authors: [Volker Muehlhaus]
+  url: https://github.com/VolkerMuehlhaus/gds2palace_ihp_sg13g2/tree/f161bfdc28a9beeb6abb54f2eb64072de3adf3f8/more_examples/mesh_convergence/mesh_convergence_transformer
+  commit: f161bfdc28a9beeb6abb54f2eb64072de3adf3f8
+  license: GPL-3.0-or-later
+  files:
+    - path: more_examples/mesh_convergence/mesh_convergence_transformer/Transformer_IMN_ports.gds
+      sha256: 371d86c7144c092801b20fad1f3925db5a8d35f921c9ee3bd8a92fe40353ce1b
+    - path: more_examples/mesh_convergence/mesh_convergence_transformer/palace_transformer_imn_mesh1.py
+      sha256: 6244093da4211baa5ab23126578fa7fa5aa6a20c4bd50e0ef41a4a166d989ece
+    - path: more_examples/mesh_convergence/mesh_convergence_transformer/results/snp/transformer_mesh1um_raw.s5p
+      sha256: 7481ea307c49fb20ed76be130c7df7868655eaef46d0b6bda75fd5c286b835e8
+stack: ihp_sg13g2_transformer
+layout:
+  file: layout.gds
+  provenance: original
+  source_file: more_examples/mesh_convergence/mesh_convergence_transformer/Transformer_IMN_ports.gds
+  ignore_layers: [[201, 0], [202, 0], [203, 0], [204, 0], [205, 0]]
+ports:
+  - name: P1
+    kind: vertical
+    from: Metal3
+    to: TopMetal1
+    segment: [[59.665, 13.65], [59.665, 16.15]]
+    z0_ohm: 50
+  - name: P2
+    kind: vertical
+    from: Metal3
+    to: TopMetal1
+    segment: [[59.665, -16.15], [59.665, -13.65]]
+    z0_ohm: 50
+  - name: P3
+    kind: vertical
+    from: Metal3
+    to: Metal5
+    segment: [[59.665, -1.25], [59.665, 1.25]]
+    z0_ohm: 50
+  - name: P4
+    kind: vertical
+    from: Metal3
+    to: TopMetal2
+    segment: [[-68.99, 3.65], [-68.99, 6.15]]
+    z0_ohm: 50
+  - name: P5
+    kind: vertical
+    from: Metal3
+    to: TopMetal2
+    segment: [[-68.99, -6.15], [-68.99, -3.65]]
+    z0_ohm: 50
+simulations:
+  - label: palace
+    file: published/palace.s5p
+    source_file: more_examples/mesh_convergence/mesh_convergence_transformer/results/snp/transformer_mesh1um_raw.s5p
+    reference_plane: The five vertical sheets connect the Metal3 frame to the feed ends. The raw data include the port inductances.
+    notes: >
+      The study used Palace 0.20.0 with second-order elements and a 1 um mesh setting
+      on the windings and 5 um on Metal3. The file contains 10 and 20 MHz followed by
+      1 through 200 GHz in 1 GHz steps.
+band:
+  f_min_hz: 10000000
+  f_max_hz: 200000000000
+notes: >
+  Ports 1 and 2 drive the primary, port 3 connects to its center tap, and ports 4 and 5
+  drive the secondary. GDS layers 201 through 205 mark the five port segments in that
+  order. The layout includes the feeds and the ground frame and omits the matching capacitors.

@@ -1,0 +1,65 @@
+id: sparx160_blc
+title: SPARX160 branch-line coupler, IHP SG13G2
+family: coupler
+domain: onchip
+source:
+  title: SPARX 160 GHz six-port receiver, EM verification
+  authors: [The SPARX Team, Johannes Kepler University Linz]
+  url: https://github.com/iic-jku/SG13CMOS_SPARX/tree/213fcc78bea0a683ded3aaa0b92ebcd64aa83b36/verification/em
+  commit: 213fcc78bea0a683ded3aaa0b92ebcd64aa83b36
+  license: Apache-2.0 WITH SHL-2.1
+  files:
+    - path: verification/em/layout/sparx160_blc.gds
+      sha256: b1a1a9c2dea46e5bda8ccb74ed102b63be87f2c83a822fe3b9876879ca160933
+    - path: verification/em/s-parameter/sparx160_blc.s4p
+      sha256: f1f371901e1777c19a2b070b6bb2545a462919f02fe12386152b7ed6f1fad142
+    - path: verification/em/palace_model/sparx160_blc_data/port_information.json
+      sha256: 02beef2430e69e7e065b03dfc980dedcad899df483bd110d722b40a54e1d1a71
+    - path: verification/em/palace_model/sparx160_blc_data/config.json
+      sha256: 872ff9f2a627ed76ea49652b882b4045302a37c1abb65d5628ce7a4943b62022
+stack: sparx_sg13g2_nosub
+layout:
+  file: layout.gds
+  provenance: original
+  source_file: verification/em/layout/sparx160_blc.gds
+  ignore_layers: [[201, 0], [202, 0], [203, 0], [204, 0]]
+ports:
+  - name: P1
+    kind: vertical
+    from: Metal5
+    to: TopMetal2
+    segment: [[0.0, 0.0], [0.0, 7.2]]
+    z0_ohm: 50
+  - name: P2
+    kind: vertical
+    from: Metal5
+    to: TopMetal2
+    segment: [[245.93, 0.0], [245.93, 7.2]]
+    z0_ohm: 50
+  - name: P3
+    kind: vertical
+    from: Metal5
+    to: TopMetal2
+    segment: [[245.93, -233.52], [245.93, -226.32]]
+    z0_ohm: 50
+  - name: P4
+    kind: vertical
+    from: Metal5
+    to: TopMetal2
+    segment: [[0.0, -233.52], [0.0, -226.32]]
+    z0_ohm: 50
+simulations:
+  - label: palace
+    file: published/palace.s4p
+    source_file: verification/em/s-parameter/sparx160_blc.s4p
+    reference_plane: The raw data use the lumped sheets between Metal5 and TopMetal2 before de-embedding.
+    notes: >
+      The Palace model uses second-order elements and absorbing boundaries of
+      order two. It uses surface impedance on the metals and no adaptive mesh
+      refinement. The sweep has 101 points at 1.6 GHz intervals.
+band: {f_min_hz: 80000000000, f_max_hz: 240000000000}
+notes: >
+  The vertical ports follow the long edge at xmin or ymin of each GDS marker,
+  as in gds2palace. The markers occupy layers 201 to 204.
+open_questions:
+  - The exact PDK revision used for the published solve is undocumented.

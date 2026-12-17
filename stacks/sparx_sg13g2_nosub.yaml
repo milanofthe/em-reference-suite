@@ -1,0 +1,43 @@
+name: sparx_sg13g2_nosub
+title: IHP SG13G2 without silicon, SPARX Palace model
+source:
+  title: gds2palace_ihp_sg13g2, SG13G2_nosub
+  authors: [Volker Muehlhaus]
+  url: https://github.com/VolkerMuehlhaus/gds2palace_ihp_sg13g2/blob/a904bc0896d1b0dfb6f7f13eb10af6ecee047149/workflow/SG13G2_nosub.xml
+  commit: a904bc0896d1b0dfb6f7f13eb10af6ecee047149
+  license: GPL-3.0-or-later
+  files:
+    - path: workflow/SG13G2_nosub.xml
+      sha256: d0126806029005e44c06baaae186d19c842daaf6f7ee21b597ea0e92815e5e1c
+
+boundaries: {bottom: open, top: open}
+lateral: infinite
+dielectrics:
+  - {name: Spacing, thickness_um: 2.0,     er: 4.1, tand: 0.0, provenance: pdk}
+  - {name: SiO2,    thickness_um: 15.7303, er: 4.1, tand: 0.0, provenance: pdk}
+  - {name: Passive, thickness_um: 0.4,     er: 6.6, tand: 0.0, provenance: pdk}
+
+# The XML substrate offset places the origin of the BEOL 2 um above the bottom.
+conductors:
+  - {name: Metal1,    kind: metal, gds: [8, 0],   z_um: [3.04, 3.46],       sigma_s_per_m: 21.64e+6, provenance: pdk}
+  - {name: Via1,      kind: via,   gds: [19, 0],  z_um: [3.46, 4.0],        sigma_s_per_m: 1.66e+6,  provenance: pdk}
+  - {name: Metal2,    kind: metal, gds: [10, 0],  z_um: [4.0, 4.49],        sigma_s_per_m: 23.19e+6, provenance: pdk}
+  - {name: Via2,      kind: via,   gds: [29, 0],  z_um: [4.49, 5.03],       sigma_s_per_m: 1.66e+6,  provenance: pdk}
+  - {name: Metal3,    kind: metal, gds: [30, 0],  z_um: [5.03, 5.52],       sigma_s_per_m: 23.19e+6, provenance: pdk}
+  - {name: Via3,      kind: via,   gds: [49, 0],  z_um: [5.52, 6.06],       sigma_s_per_m: 1.66e+6,  provenance: pdk}
+  - {name: Metal4,    kind: metal, gds: [50, 0],  z_um: [6.06, 6.55],       sigma_s_per_m: 23.19e+6, provenance: pdk}
+  - {name: Via4,      kind: via,   gds: [66, 0],  z_um: [6.55, 7.09],       sigma_s_per_m: 1.66e+6,  provenance: pdk}
+  - {name: Metal5,    kind: metal, gds: [67, 0],  z_um: [7.09, 7.58],       sigma_s_per_m: 23.19e+6, provenance: pdk}
+  - {name: TopVia1,   kind: via,   gds: [125, 0], z_um: [7.58, 8.4303],     sigma_s_per_m: 2.191e+6, provenance: pdk}
+  - {name: TopMetal1, kind: metal, gds: [126, 0], z_um: [8.4303, 10.4303],  sigma_s_per_m: 27.8e+6,  provenance: pdk}
+  - {name: TopVia2,   kind: via,   gds: [133, 0], z_um: [10.4303, 13.2303], sigma_s_per_m: 3.143e+6, provenance: pdk}
+  - {name: TopMetal2, kind: metal, gds: [134, 0], z_um: [13.2303, 16.2303], sigma_s_per_m: 30.3e+6,  provenance: pdk}
+
+notes: >
+  The SPARX stackup guide names SG13G2_nosub.xml and gives the example PDK commit
+  c271a7e97a7bab201c1d0a399215969d2ee19573, which pins the XML revision above.
+  The published port heights agree with this model. The exact PDK revision for
+  the solves is undocumented. The Metal5 plane shields the silicon, which the
+  model replaces with 2 um of oxide. The 300 um of air above the passivation
+  belongs to the Palace simulation box. The stack lists the conductor layers
+  used in the layouts. Via conductivities are the vertical values.

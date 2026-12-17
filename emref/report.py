@@ -45,6 +45,8 @@ def status_line(case: Case) -> str:
     label, reasons = case.status()
     refs = ", ".join(r.solver if converged(r.meta) else f"{r.solver} (not converged)"
                      for r in case.references()) or "none"
+    if case.simulations():
+        refs += " | published simulations: " + ", ".join(s.label for s in case.simulations())
     if label == "complete":
         return f"**complete** | references: {refs}"
     noun = "open questions" if label == "incomplete" else "values not stated by the source"
@@ -71,8 +73,12 @@ def _port_table(ports: list) -> list[str]:
              "|---|---|---|---|---|---|---|"]
     for p in ports:
         (ax, ay), (bx, by) = p.segment
+        segment = f"({ax:g}, {ay:g}) - ({bx:g}, {by:g})"
+        if p.target_segment:
+            (cx, cy), (dx, dy) = p.target_segment
+            segment = f"minus {segment}, plus ({cx:g}, {cy:g}) - ({dx:g}, {dy:g})"
         lines.append(f"| {p.name} | {p.kind} | {p.layer} | {p.reference} | "
-                     f"({ax:g}, {ay:g}) - ({bx:g}, {by:g}) | {p.deembed_um:g} | {_z0(p.z0_ohm)} |")
+                     f"{segment} | {p.deembed_um:g} | {_z0(p.z0_ohm)} |")
     return lines
 
 
@@ -156,6 +162,14 @@ def case_readme(case: Case) -> str:
         for m in case.measurements():
             if m.meta.get("notes"):
                 lines += ["", f"**{m.label}**", "", m.meta["notes"]]
+
+    if case.simulations():
+        lines += ["", "## Published simulations", "",
+                  "The source provides these results. The suite has no independent "
+                  "convergence check for these files."]
+        for s in case.simulations():
+            lines += ["", f"[{s.label.capitalize()} Touchstone]({s.meta['file']})", "",
+                      s.meta["reference_plane"], "", s.meta["notes"].strip()]
 
     lines += ["", "## Ports", ""] + _port_table(case.ports())
     if "reference_ports" in case.raw:

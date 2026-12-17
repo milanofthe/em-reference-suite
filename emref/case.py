@@ -1,4 +1,4 @@
-"""A case: one measured structure, everything needed to simulate it, and the data.
+"""One structure, everything needed to simulate it, and the data.
 
 ``layout.gds`` is normative. Where the upstream source is a GDS it is committed
 byte for byte, so its SHA-256 matches the one recorded under ``source.files``;
@@ -49,15 +49,33 @@ def _provenance(entry: dict) -> dict[str, str]:
     return {f: p.get(f, p["default"]) for f in fields}
 
 
+Segment = tuple[tuple[float, float], tuple[float, float]]
+
+
 @dataclass(frozen=True)
 class Port:
     name: str
-    kind: str                       # "edge" | "line" | "vertical"
-    segment: tuple[tuple[float, float], tuple[float, float]]
+    kind: str                       # "edge" | "line" | "vertical" | "coplanar"
+    segment: Segment
     layer: str                      # the conductor the port drives
     reference: str                  # what it returns to: a conductor or "bottom_boundary"
     z0_ohm: float | str             # a number, or "line" for the line's own Z0
     deembed_um: float = 0.0         # line ports: reference plane this far inside
+    target_segment: Segment | None = None  # plus edge of a coplanar sheet
+
+    @property
+    def lumped(self) -> bool:
+        return self.kind in ("vertical", "coplanar") and self.z0_ohm != "line"
+
+    def coplanar_direction(self) -> tuple[float, float, float]:
+        a, b = np.asarray(self.segment)
+        c, d = np.asarray(self.target_segment)
+        span, width = np.linalg.norm(c - a), np.linalg.norm(b - a)
+        if (not span or not width or not np.allclose(b - a, d - c, rtol=0, atol=1e-9)
+                or abs((b - a) @ (c - a)) > 1e-9 * span * width):
+            raise ValueError(f"port {self.name}: the coplanar contacts must form a rectangle")
+        dx, dy = (c - a) / span
+        return float(dx), float(dy), 0.0
 
     @property
     def midpoint(self) -> tuple[float, float]:
@@ -66,14 +84,15 @@ class Port:
 
 
 @dataclass(frozen=True)
-class Measurement:
+class SourceData:
     label: str
     path: Path
     meta: dict
+    simulated: bool = False
 
     @property
     def magnitude_only(self) -> bool:
-        return self.meta["quantity"] == "magnitude_db"
+        return self.meta.get("quantity") == "magnitude_db"
 
     def network(self):
         if self.magnitude_only:
@@ -125,6 +144,10 @@ def _ports(items: list[dict]) -> list[Port]:
         z0 = z0 if z0 == "line" else float(z0)
         if p["kind"] == "vertical":
             out.append(Port(p["name"], "vertical", seg, p["to"], p["from"], z0))
+        elif p["kind"] == "coplanar":
+            target = tuple(tuple(map(float, xy)) for xy in p["target_segment"])
+            out.append(Port(p["name"], "coplanar", seg, p["layer"], p["layer"], z0,
+                            target_segment=target))
         else:
             out.append(Port(p["name"], p["kind"], seg, p["layer"], p["reference"], z0,
                             float(p.get("deembed_um", 0.0))))
@@ -207,7 +230,7 @@ class Case:
         return float(b["f_min_hz"]), float(b["f_max_hz"])
 
     def ports(self) -> list[Port]:
-        """The ports of the measurement."""
+        """The ports of the source data."""
         return _ports(self.raw["ports"])
 
     @property
@@ -220,9 +243,18 @@ class Case:
         """The lumped ports every 3D reference realises alike."""
         return _ports(self.raw[self.reference_ports_key])
 
-    def measurements(self) -> list[Measurement]:
-        return [Measurement(m["label"], self.directory / m["file"], m)
-                for m in self.raw.get("measurements", [])]
+    def _data(self, key: str) -> list[SourceData]:
+        return [SourceData(m["label"], self.directory / m["file"], m, simulated=key == "simulations")
+                for m in self.raw.get(key, [])]
+
+    def measurements(self) -> list[SourceData]:
+        return self._data("measurements")
+
+    def simulations(self) -> list[SourceData]:
+        return self._data("simulations")
+
+    def source_data(self) -> list[SourceData]:
+        return self.measurements() + self.simulations()
 
     def references(self) -> list[Reference]:
         """One 3D solution with its convergence record per references/<solver>/ directory."""

@@ -1,0 +1,53 @@
+id: sparx160_bpf
+title: SPARX160 hairpin coupled-line bandpass filter, IHP SG13G2
+family: filter
+domain: onchip
+source:
+  title: SPARX 160 GHz six-port receiver, EM verification
+  authors: [The SPARX Team, Johannes Kepler University Linz]
+  url: https://github.com/iic-jku/SG13CMOS_SPARX/tree/213fcc78bea0a683ded3aaa0b92ebcd64aa83b36/verification/em
+  commit: 213fcc78bea0a683ded3aaa0b92ebcd64aa83b36
+  license: Apache-2.0 WITH SHL-2.1
+  files:
+    - path: verification/em/layout/sparx160_bpf.gds
+      sha256: ee0abb97184e79a99779400aae5e34d8914517070fece38721fa4e76c8d1340a
+    - path: verification/em/s-parameter/sparx160_bpf.s2p
+      sha256: deb6de91d6212e836cd0231f5fb4fd4cf12ef73b277096566fa3887de2bc013a
+    - path: verification/em/palace_model/sparx160_bpf_data/port_information.json
+      sha256: d472932b3c228ca548f20748c529b5f572f9217fb98f668b10161cac42b9341f
+    - path: verification/em/palace_model/sparx160_bpf_data/config.json
+      sha256: c9cbd37d877d239317ca1efb9557dd98cad7dbeb11bedb872fa6ef8b2af1630f
+stack: sparx_sg13g2_nosub
+layout:
+  file: layout.gds
+  provenance: original
+  source_file: verification/em/layout/sparx160_bpf.gds
+  ignore_layers: [[67, 24], [201, 0], [202, 0]]
+ports:
+  - name: P1
+    kind: vertical
+    from: Metal5
+    to: TopMetal2
+    segment: [[0.0, -3.6], [0.0, 3.6]]
+    z0_ohm: 50
+  - name: P2
+    kind: vertical
+    from: Metal5
+    to: TopMetal2
+    segment: [[195.34, -3.6], [195.34, 3.6]]
+    z0_ohm: 50
+simulations:
+  - label: palace
+    file: published/palace.s2p
+    source_file: verification/em/s-parameter/sparx160_bpf.s2p
+    reference_plane: The raw data use the lumped sheets between Metal5 and TopMetal2 before de-embedding.
+    notes: >
+      The Palace model uses second-order elements and absorbing boundaries of
+      order two. It uses surface impedance on the metals and no adaptive mesh
+      refinement. The sweep has 101 points at 1.6 GHz intervals.
+band: {f_min_hz: 80000000000, f_max_hz: 240000000000}
+notes: >
+  The vertical ports follow the long edge at xmin or ymin of each GDS marker,
+  as in gds2palace. The markers occupy layers 201 to 202.
+open_questions:
+  - The exact PDK revision used for the published solve is undocumented.

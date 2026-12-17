@@ -41,7 +41,16 @@
         "segment"
       ],
       "additionalProperties": false,
+      "if": { "required": ["target_segment"] },
+      "then": { "properties": { "kind": { "const": "coplanar" } } },
       "oneOf": [
+        {
+          "properties": {
+            "kind": { "const": "coplanar" },
+            "z0_ohm": { "type": "number" }
+          },
+          "required": ["layer", "target_segment", "z0_ohm"]
+        },
         {
           "properties": {
             "kind": {
@@ -84,12 +93,17 @@
           "enum": [
             "edge",
             "line",
+            "coplanar",
             "vertical"
           ],
           "description": "edge: lumped, driven along a metal edge on layer, returning to reference. line: the reference plane of a calibrated measurement on a uniform line; segment is the cross-section where the drawn line ends, the line is understood to continue unchanged beyond it, and the S-parameters refer to its fundamental mode (solvers: de-embedded wave or line port). vertical: lumped, a z-directed sheet of width |segment| spanning the gap from conductor 'from' (or the bottom boundary) up to conductor 'to'."
         },
         "segment": {
           "$ref": "#/$defs/segment"
+        },
+        "target_segment": {
+          "$ref": "#/$defs/segment",
+          "description": "A coplanar port spans the gap from segment (minus) to target_segment (plus) at the bottom of the metal. Both segments run in the same direction."
         },
         "layer": {
           "type": "string"
@@ -179,7 +193,7 @@
       }
     },
     "lumped_port": {
-      "description": "A port of the 3D references: kind vertical, a numeric reference impedance.",
+      "description": "The 3D references use lumped ports with a numeric reference impedance.",
       "allOf": [
         {
           "$ref": "#/$defs/port"
@@ -190,7 +204,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "vertical"
+          "enum": ["vertical", "coplanar"]
         },
         "z0_ohm": {
           "type": "number",
@@ -283,7 +297,7 @@
       "items": {
         "$ref": "#/$defs/port"
       },
-      "description": "The ports of the measurement."
+      "description": "The ports of the source data."
     },
     "reference_ports": {
       "type": "array",
@@ -299,7 +313,24 @@
       "items": {
         "$ref": "#/$defs/measurement"
       },
-      "description": "Optional: a case has at least one measurement or one reference (references/<solver>/)."
+      "description": "Measurements from the source."
+    },
+    "simulations": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Published Touchstone data supplied by the source. The suite does not certify their convergence.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "file", "source_file", "reference_plane", "notes"],
+        "properties": {
+          "label": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "file": { "type": "string" },
+          "source_file": { "type": "string" },
+          "reference_plane": { "type": "string" },
+          "notes": { "type": "string" }
+        }
+      }
     },
     "band": {
       "type": "object",

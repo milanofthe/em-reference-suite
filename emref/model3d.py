@@ -62,9 +62,9 @@ class Boundary:
 
 @dataclass(frozen=True)
 class LumpedPort:
-    """A vertical rectangle on the port segment between two conductors."""
+    """A rectangular sheet between two conductors."""
     name: str
-    corners: tuple[XYZ, XYZ, XYZ, XYZ]   # a-bottom, b-bottom, b-top, a-top
+    corners: tuple[XYZ, XYZ, XYZ, XYZ]   # a-minus, b-minus, b-plus, a-plus
     direction: XYZ                  # unit vector from the minus to the plus conductor
     minus: str                      # conductor name or bottom_boundary
     plus: str
@@ -115,14 +115,19 @@ def _ports(case: Case) -> tuple[LumpedPort, ...]:
     stack = case.stack
     out = []
     for p in case.reference_ports():
-        if p.kind != "vertical":
+        if not p.lumped:
             raise ValueError(f"{case.id}: port {p.name} is of kind {p.kind}; the 3D references "
-                             "need lumped ports (reference_ports, kind vertical)")
-        lo = 0.0 if p.reference == "bottom_boundary" else stack.z(p.reference)[1]
+                             "need vertical or coplanar lumped ports")
         hi = stack.z(p.layer)[0]
-        (ax, ay), (bx, by) = p.segment
-        out.append(LumpedPort(p.name, ((ax, ay, lo), (bx, by, lo), (bx, by, hi), (ax, ay, hi)),
-                              (0.0, 0.0, 1.0), p.reference, p.layer, float(p.z0_ohm)))
+        if p.target_segment:
+            lo, direction = hi, p.coplanar_direction()
+        else:
+            lo = 0.0 if p.reference == "bottom_boundary" else stack.z(p.reference)[1]
+            direction = (0.0, 0.0, 1.0)
+        a, b = p.segment
+        c, d = p.target_segment or p.segment
+        corners = ((*a, lo), (*b, lo), (*d, hi), (*c, hi))
+        out.append(LumpedPort(p.name, corners, direction, p.reference, p.layer, float(p.z0_ohm)))
     return tuple(out)
 
 

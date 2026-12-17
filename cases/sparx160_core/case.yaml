@@ -1,0 +1,87 @@
+id: sparx160_core
+title: SPARX160 six-port receiver core with termination port, IHP SG13G2
+family: receiver
+domain: onchip
+source:
+  title: SPARX 160 GHz six-port receiver, EM verification
+  authors: [The SPARX Team, Johannes Kepler University Linz]
+  url: https://github.com/iic-jku/SG13CMOS_SPARX/tree/213fcc78bea0a683ded3aaa0b92ebcd64aa83b36/verification/em
+  commit: 213fcc78bea0a683ded3aaa0b92ebcd64aa83b36
+  license: Apache-2.0 WITH SHL-2.1
+  files:
+    - path: verification/em/layout/sparx160_core.gds
+      sha256: 80ef695c111026f69a0ee4bc8be41aaee3c43e77971fca3b3f85ec28cf9b3b04
+    - path: verification/em/s-parameter/sparx160_core.s7p
+      sha256: 6254198c93abd397fa555408ba8761c21ee72f4543d6e171948e622237b97704
+    - path: verification/em/palace_model/sparx160_core_data/port_information.json
+      sha256: 969729e88d91126ea2cbc62e93b8f36ca637c3408465f06f0df580df162eb612
+    - path: verification/em/palace_model/sparx160_core_data/config.json
+      sha256: 0ecc1b8777a01f47790d6f863c7b434376adfc4bceb7c1cbaa00446884b7ab8c
+stack: sparx_sg13g2_nosub
+layout:
+  file: layout.gds
+  provenance: original
+  source_file: verification/em/layout/sparx160_core.gds
+  ignore_layers: [[67, 24], [201, 0], [202, 0], [203, 0], [204, 0], [205, 0], [206, 0], [207, 0]]
+ports:
+  - name: P1
+    kind: vertical
+    from: Metal5
+    to: TopMetal2
+    segment: [[11.6, 382.5], [11.6, 389.7]]
+    z0_ohm: 50
+  - name: P2
+    kind: vertical
+    from: Metal5
+    to: TopMetal2
+    segment: [[721.36, 499.26], [721.36, 506.46]]
+    z0_ohm: 50
+  - name: P3
+    kind: vertical
+    from: Metal5
+    to: TopMetal2
+    segment: [[215.0, 772.1], [222.2, 772.1]]
+    z0_ohm: 50
+  - name: P4
+    kind: vertical
+    from: Metal5
+    to: TopMetal2
+    segment: [[448.52, 772.1], [455.72, 772.1]]
+    z0_ohm: 50
+  - name: P5
+    kind: vertical
+    from: Metal5
+    to: TopMetal2
+    segment: [[448.52, 0.0], [455.72, 0.0]]
+    z0_ohm: 50
+  - name: P6
+    kind: vertical
+    from: Metal5
+    to: TopMetal2
+    segment: [[215.0, 0.0], [222.2, 0.0]]
+    z0_ohm: 50
+  - name: P7
+    kind: coplanar
+    layer: Metal1
+    segment: [[727.31, 269.03], [727.31, 269.65]]
+    target_segment: [[729.51, 269.03], [729.51, 269.65]]
+    z0_ohm: 50
+simulations:
+  - label: palace
+    file: published/palace.s7p
+    source_file: verification/em/s-parameter/sparx160_core.s7p
+    reference_plane: The raw data use the TopMetal2 feeds over Metal5 for P1 through P6 and the Metal1 gap for P7 before de-embedding.
+    notes: >
+      The Palace model uses second-order elements and absorbing boundaries of
+      order two. It uses surface impedance on the metals and no adaptive mesh
+      refinement. The sweep has 101 points at 1.6 GHz intervals.
+band: {f_min_hz: 80000000000, f_max_hz: 240000000000}
+notes: >
+  The vertical ports follow the long edge at xmin or ymin of each GDS marker,
+  as in gds2palace. The markers occupy layers 201 to 207.
+  P7 spans the termination resistor gap at the bottom of Metal1 in the
+  positive x direction. The resistor is external to this seven-port network.
+  Palace uses one tenth of the vertical via conductivity in the x and y
+  directions. The stack records only the vertical value.
+open_questions:
+  - The exact PDK revision used for the published solve is undocumented.
